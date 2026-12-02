@@ -64,6 +64,19 @@ td small{color:var(--muted);display:block}
 .pc img{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--bg2)}
 .pc div{padding:8px 10px;font-size:13px}
 .pc .btns{display:flex;gap:6px;padding:0 10px 10px}
+/* Үлдэгдэл: картан дээр −/+ товчтой, дууссан бол улаан, цөөн бол шар */
+.pc .stk{display:flex;align-items:center;gap:6px;margin:4px 0 10px;padding:0 10px!important}
+.pc .stk>span{font-size:11.5px;color:var(--muted);margin-right:auto}
+.pc .stk button{width:28px;height:28px;border:1px solid var(--line);background:var(--bg);font-size:15px;line-height:1;cursor:pointer}
+.pc .stk button:hover{border-color:var(--ink)}
+.pc .stk b{min-width:34px;height:28px;display:grid;place-items:center;border:1px solid var(--line);font-size:13px;cursor:pointer;padding:0 6px}
+.pc .stk b:hover{border-color:var(--ink)}
+.pc.out{border-color:#e5172f}.pc.out .stk b{background:#e5172f;color:#fff;border-color:#e5172f}
+.pc.low .stk b{background:#ffe9a8;border-color:#e6b800}
+.stkbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;font-size:13px}
+.stkbar button{border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:12.5px;cursor:pointer}
+.stkbar button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stkbar .r{color:#e5172f;font-weight:600}
 .msg{padding:40px 0;text-align:center;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;z-index:9}
 @media (max-width:640px){.form{grid-template-columns:minmax(0,1fr)}}
@@ -1509,14 +1522,57 @@ async function showProducts(editId){
     ${!list.length ? `<div class="empty"><p><b>Мэдээллийн санд бараа алга.</b> Сайтад одоо байгаа бүх барааг нэг товчоор оруулбал энд жагсаалтаар харж, зураг, үнийг нь засах боломжтой болно.</p><button class="btn dark" id="seed">Одоогийн барааг оруулах</button></div>` : ""}
     ${testOn ? `<div class="tlink"><span>🧪 Туршилтын холбоос:</span><input id="tlurl" readonly value="${esc(location.origin + "/#qpaytest")}"><button class="btn" id="tlcp" type="button">📋 Хуулах</button></div>` : ""}
     <div id="pform"></div>
+    <!-- Үлдэгдлийн шүүлтүүр, тайлбар -->
+    <div class="stkbar" id="stkbar"></div>
     <div class="plist" id="plist"></div>`;
   // Жагсаалт зурах (хайлтаар шүүнэ)
+  // ----- Үлдэгдлийн хяналт -----
+  const hasStock = list.some(x => "stock" in x);                 // stock багана байгаа эсэх
+  const stOf = x => x.stock === null || x.stock === undefined ? null : x.stock;
+  const LOW = 3;                                                  // 3 ба түүнээс бага бол "цөөн"
+  let stF = "";                                                   // шүүлтүүр: "" | "out" | "low"
+  const stCls = x => stOf(x) === 0 ? "out" : stOf(x) !== null && stOf(x) <= LOW ? "low" : "";
+  // Үлдэгдлийг шууд мэдээллийн санд хадгална (null = хязгааргүй)
+  const setStock = async (x, v) => {
+    const { error } = await sb.from("products").update({ stock: v }).eq("id", x.id);
+    if (error) return toast(/stock/.test(error.message) ? "Эхлээд finn-stock.sql-ийг Supabase дээр ажиллуулна уу" : "Алдаа: " + error.message);
+    x.stock = v; draw($("pq").value);
+    toast(v === null ? `«${x.name}» — хязгааргүй` : `«${x.name}» үлдэгдэл: ${v}`);
+  };
   const draw = q => {
-    const rows = list.filter(x => !q || (x.name + " " + (x.series || "")).toLowerCase().includes(q.toLowerCase()));
-    $("plist").innerHTML = rows.map(x => `<div class="pc ${x.active ? "" : "off"}" data-row>${selBox(x.id)}
+    const rows = list.filter(x => (!q || (x.name + " " + (x.series || "")).toLowerCase().includes(q.toLowerCase())) && (!stF || (stF === "out" ? stOf(x) === 0 : stCls(x) === "low")));
+    // Дээд мөр: дууссан, цөөн үлдсэн барааны тоо ба шүүлтүүр
+    const nOut = list.filter(x => stOf(x) === 0).length, nLow = list.filter(x => stCls(x) === "low").length;
+    $("stkbar").innerHTML = hasStock ? `<span>📦 Үлдэгдэл:</span>
+      <button type="button" data-sf="" aria-pressed="${stF === ""}">Бүгд (${list.length})</button>
+      <button type="button" data-sf="out" aria-pressed="${stF === "out"}" class="${nOut ? "r" : ""}">Дууссан (${nOut})</button>
+      <button type="button" data-sf="low" aria-pressed="${stF === "low"}">Цөөн үлдсэн ≤${LOW} (${nLow})</button>
+      <span class="mut">−/+ дарж нэмж хасна, тоон дээр дарж шууд бичнэ. Захиалгад автоматаар хасагдаж, цуцлагдвал буцна.</span>`
+      : `<span class="mut">📦 Үлдэгдэл хянах бол Supabase дээр <b>finn-stock.sql</b>-ийг нэг удаа ажиллуулна уу.</span>`;
+    $("stkbar").querySelectorAll("[data-sf]").forEach(b => b.onclick = () => { stF = b.dataset.sf; draw($("pq").value); });
+    $("plist").innerHTML = rows.map(x => `<div class="pc ${x.active ? "" : "off"} ${stCls(x)}" data-row>${selBox(x.id)}
       <img src="${esc((x.images || [])[0] || "")}" alt="" loading="lazy">
       <div><b>${esc(x.name)}</b><br><span class="mut">${CATS[x.cat] || x.cat} · ${x.pre ? "Захиалгаар" : "Бэлэн"}</span><br>${x.was ? `<s class="mut">${fmt(x.was)}</s> ` : ""}<b>${fmt(x.price)}</b> ${x.active ? "" : '<span class="tag no">нуусан</span>'}</div>
+      ${hasStock ? `<!-- Үлдэгдэл: − тоо + -->
+      <div class="stk"><span>${stOf(x) === 0 ? '<b style="color:#e5172f;border:0;min-width:0">Дууссан</b>' : "Үлдэгдэл"}</span>
+        <button type="button" data-sd="${esc(x.id)}" data-v="-1" aria-label="Нэгийг хасах" ${stOf(x) === null || stOf(x) === 0 ? "disabled" : ""}>−</button>
+        <b data-sset="${esc(x.id)}" title="Дарж шууд бичнэ">${stOf(x) === null ? "∞" : stOf(x)}</b>
+        <button type="button" data-sd="${esc(x.id)}" data-v="1" aria-label="Нэгийг нэмэх">+</button></div>` : ""}
       <div class="btns"><button class="btn" data-e="${esc(x.id)}">Засах</button><button class="btn" data-h="${esc(x.id)}">${x.active ? "Нуух" : "Харуулах"}</button></div></div>`).join("") || (list.length ? '<p class="msg">Олдсонгүй.</p>' : "");
+    // Үлдэгдэл: −1 / +1 (хязгааргүй байсан бол + дарахад 1 болно)
+    $("plist").querySelectorAll("[data-sd]").forEach(b => b.onclick = () => {
+      const x = list.find(r => r.id === b.dataset.sd), cur = stOf(x), d = +b.dataset.v;
+      setStock(x, cur === null ? (d > 0 ? 1 : null) : Math.max(0, cur + d));
+    });
+    // Тоон дээр дарахад шууд бичнэ (хоосон = хязгааргүй)
+    $("plist").querySelectorAll("[data-sset]").forEach(b => b.onclick = () => {
+      const x = list.find(r => r.id === b.dataset.sset);
+      const v = prompt(`«${x.name}» — үлдэгдлийн тоо\n(хоосон орхивол хязгааргүй)`, stOf(x) === null ? "" : stOf(x));
+      if (v === null) return;
+      if (v.trim() === "") return setStock(x, null);
+      const n = Math.round(Number(v)); if (!(n >= 0)) return toast("0 буюу түүнээс их тоо бичнэ үү");
+      setStock(x, n);
+    });
     // Засах
     $("plist").querySelectorAll("[data-e]").forEach(b => b.onclick = () => { showProducts(b.dataset.e); scrollTo(0, 0); });
     // Нуух / харуулах (сайтаас түр нуух)
@@ -1620,6 +1676,8 @@ function productForm(p, isNew){
     <label>Ангилал<select id="p-cat">${(p.cat && !CATS[p.cat] ? [[p.cat, p.cat + " (устсан ангилал)"]] : []).concat(Object.entries(CATS)).map(([k, v]) => `<option value="${k}" ${k === p.cat ? "selected" : ""}>${v}</option>`).join("")}</select></label>
     <label>Брэнд / цуврал<textarea rows="1" class="one" id="p-series">${esc(p.series || "")}</textarea></label>
     <label>Хямдралын өмнөх үнэ <span class="mut">(заавал биш)</span><input id="p-was" type="number" min="0" inputmode="numeric" value="${esc(p.was || "")}"></label>
+    <!-- Үлдэгдэл: хоосон бол хязгааргүй. Захиалга үүсэхэд автоматаар хасагдаж, цуцлагдвал буцна -->
+    <label>Үлдэгдэл (ширхэг) <span class="mut">(хоосон = хязгааргүй)</span><input id="p-stock" type="number" min="0" step="1" inputmode="numeric" placeholder="Хязгааргүй" value="${p.stock === null || p.stock === undefined ? "" : esc(p.stock)}"></label>
     <details class="full pfmore"><summary>Нэмэлт: үйлдвэрлэгч, тэмдэг, эрэмбэ</summary><div class="form" style="padding:8px 0 0;border:0">
       <label>Үйлдвэрлэгч / нэмэлт<textarea rows="1" class="one" id="p-line">${esc(p.line || "")}</textarea></label>
       <label>Тэмдэг<select id="p-badge">${["", "Шинэ", "Хит", "Хямдрал", "Онцлох"].map(b => `<option ${b === (p.badge || "") ? "selected" : ""}>${b}</option>`).join("")}</select></label>
@@ -2007,8 +2065,12 @@ function productForm(p, isNew){
     if (!$("p-id").value) $("p-id").value = makeId();
     const row = { id: $("p-id").value, cat: $("p-cat").value, name: $("p-name").value.trim(), series: $("p-series").value.trim(), line: $("p-line").value.trim(),
       price: Number($("p-price").value), was: Number($("p-was").value) || null, badge: $("p-badge").value || null, descr: $("p-descr").value.trim(),
-      options: buildOpts(), pre: $("p-pre").checked, active: $("p-active").checked, sort: Number($("p-sort").value) || 0, images, extra };
-    const { error } = await sb.from("products").upsert(row);
+      options: buildOpts(), pre: $("p-pre").checked, active: $("p-active").checked, sort: Number($("p-sort").value) || 0, images, extra,
+      // Үлдэгдэл: хоосон = хязгааргүй (null), сөрөг байж болохгүй
+      stock: $("p-stock").value.trim() === "" ? null : Math.max(0, Math.round(Number($("p-stock").value) || 0)) };
+    let { error } = await sb.from("products").upsert(row);
+    // finn-stock.sql ажиллуулаагүй бол (stock багана байхгүй) үлдэгдэлгүйгээр хадгална
+    if (error && /stock/.test(error.message)) { delete row.stock; ({ error } = await sb.from("products").upsert(row)); if (!error) toast("Үлдэгдэл хадгалагдсангүй — эхлээд finn-stock.sql-ийг Supabase дээр ажиллуулна уу"); }
     $("psave").disabled = false;
     if (error) return toast("Алдаа: " + error.message);
     toast(images.length ? "Хадгаллаа · сайтад шууд харагдана" : "Хадгаллаа (зураггүй) — Засах дарж зураг нэмнэ үү"); showProducts();
@@ -2069,7 +2131,7 @@ async function showSettings(){
     <div class="slay">
     <div class="snav" id="snav">
       <a href="#s-notice">📢 Мэдээ</a><a href="#s-slides">🖼 Слайд</a><a href="#s-promos">🧩 Постер</a><a href="#s-hero">🏠 Нүүр</a><a href="#s-cats">🏷 Ангилал</a><a href="#s-mq">🎞 Гүйдэг тууз</a>
-      <a href="#s-how">🧾 Захиалах</a><a href="#s-faq">❓ Асуулт</a><a href="#s-perks">🚚 Үйлчилгээ</a><a href="#s-contact">📞 Холбоо барих</a><a href="#s-login">🔐 Нэвтрэх</a><a href="#s-style">🎨 Загвар</a><a href="#s-foot">⬇ Хөл</a>
+      <a href="#s-how">🧾 Захиалах</a><a href="#s-faq">❓ Асуулт</a><a href="#s-sg">📏 Хэмжээ</a><a href="#s-perks">🚚 Үйлчилгээ</a><a href="#s-contact">📞 Холбоо барих</a><a href="#s-login">🔐 Нэвтрэх</a><a href="#s-style">🎨 Загвар</a><a href="#s-foot">⬇ Хөл</a>
     </div>
     <div id="sf">
       <section class="form scard" id="s-notice">
@@ -2128,6 +2190,13 @@ async function showSettings(){
         ${head("❓", "Түгээмэл асуулт", "☰ цэс → Түгээмэл асуулт дарахад нээгдэх цонх.")}
         <div class="full" id="faqList"></div>
         <div class="full"><button type="button" class="btn add" id="faqAdd">+ Асуулт нэмэх</button></div>
+      </section>
+      <!-- Хэмжээний заавар: барааны цонхонд "📏 Хэмжээний заавар" товч гарч энэ хүснэгт нээгдэнэ -->
+      <section class="form scard" id="s-sg">
+        ${head("📏", "Хэмжээний заавар", "Хэмжээтэй барааны цонхонд «📏 Хэмжээний заавар» товч гарна. Хоосон бол товч харагдахгүй. Мөр бүр шинэ мөрөнд, нүдийг | тэмдгээр тусгаарлана; эхний мөр нь гарчиг.")}
+        <label class="full">👕 Хувцас<textarea data-k="sgClothes" rows="6" placeholder="Хэмжээ | Цээж (см) | Урт (см)&#10;S | 96 | 68&#10;M | 102 | 70">${esc(S.sgClothes || "")}</textarea></label>
+        <label class="full">👟 Гутал<textarea data-k="sgShoes" rows="6" placeholder="EU | Монгол | Улны урт (см)&#10;40 | 40 | 25&#10;41 | 41 | 26">${esc(S.sgShoes || "")}</textarea></label>
+        <p class="mut full">Гутлын хүснэгт: хэмжээ нь 30–50 хоорондын тоо байвал (жишээ 40, 41) автоматаар гарна; бусад үед хувцасны хүснэгт.</p>
       </section>
       <section class="form scard" id="s-perks">
         ${head("🚚", "Үйлчилгээний мэдээлэл", "☰ цэсний доод талын мөрүүд (хүргэлт, хугацаа, төлбөр, тусламж…). Бүгдийг устгавал хэсэг нуугдана.")}

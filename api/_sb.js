@@ -75,12 +75,16 @@ async function markOrderPaid(code, invoice) {
 async function productById(id) {
   if (!ready()) return null;
   try {
-    const rows = await rest(`products?id=eq.${encodeURIComponent(id)}&select=id,name,series,price,pre,options,active`);
+    // stock (үлдэгдэл) багана байхгүй бол (finn-stock.sql ажиллуулаагүй) түүнгүйгээр уншина
+    const q = `products?id=eq.${encodeURIComponent(id)}&select=id,name,series,price,pre,options,active`;
+    const rows = await rest(q + ",stock").catch(() => rest(q));
     const p = rows && rows[0]; if (!p) return null;
     // Админ нуусан бараа: захиалга авахгүй
     if (!p.active) return { inactive: true };
     // _products.js-тэй ижил хэлбэрт оруулна: options = [[утга, утга], ...]
-    return { name: p.name, series: p.series || "", price: p.price, pre: !!p.pre, options: (p.options || []).map(o => o.values || []) };
+    // stock: null = хязгааргүй, тоо = үлдэгдэл
+    return { name: p.name, series: p.series || "", price: p.price, pre: !!p.pre, options: (p.options || []).map(o => o.values || []),
+      stock: p.stock === undefined || p.stock === null ? null : Number(p.stock) };
   } catch (e) { return null; }
 }
 
@@ -91,5 +95,18 @@ async function orderByCode(code) {
   catch (e) { return null; }
 }
 
+// Үлдэгдэл хасах: бүгд хүрэлцвэл { ok: true }, үгүй бол { ok: false, error: "sold_out", items: [...] }
+// Үлдэгдэлтэй бараа байхгүй, эсвэл finn-stock.sql ажиллуулаагүй бол шалгахгүй (хуучнаараа ажиллана)
+async function stockTake(code, items) {
+  if (!ready() || !items || !items.length) return { ok: true, skip: true };
+  try { return await rest("rpc/stock_take", { method: "POST", body: { p_code: code, p_items: items } }); }
+  catch (e) { return /stock_take|PGRST202|404/.test(e.message) ? { ok: true, skip: true } : { ok: false, error: "server" }; }
+}
+// Үлдэгдлийг буцаана (нэхэмжлэх үүсээгүй, захиалга хадгалагдаагүй үед)
+async function stockRelease(code) {
+  if (!ready()) return false;
+  try { return await rest("rpc/stock_release", { method: "POST", body: { p_code: code } }); } catch (e) { return false; }
+}
+
 // Бусад файлд ашиглах
-module.exports = { ready, rest, userFrom, saveOrder, markOrderPaid, productById, orderByCode, URL_, ANON };
+module.exports = { ready, rest, userFrom, saveOrder, markOrderPaid, productById, orderByCode, stockTake, stockRelease, URL_, ANON };

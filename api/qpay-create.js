@@ -27,6 +27,11 @@ module.exports = async (req, res) => {
     // Аюулгүй байдал: ижил дугаартай захиалга аль хэдийн байвал шинэ нэхэмжлэх үүсгэхгүй
     // (хуурамч хүсэлтээр бусад/хуучин захиалгыг хямд нэхэмжлэхээр "төлөгдсөн" болгохоос сэргийлнэ)
     if (await SB.orderByCode(o.code)) return res.status(409).json({ ok: false, error: "code_used" });
+    // Үлдэгдэл хасна: дууссан бараа байвал нэхэмжлэх үүсгэхгүй, аль нь дууссаныг буцаана
+    const st = await SB.stockTake(o.code, o.stock);
+    if (!st || !st.ok) return res.status(409).json({ ok: false, error: st && st.error || "sold_out", items: (st && st.items) || [] });
+    // Нэхэмжлэх үүсгэж чадахгүй бол хассан үлдэгдлийг буцаана
+    var stHeld = !st.skip;
     // Буцах хаяг: хүсэлтийн толгойгоос биш, тохиргооны SITE_URL-аас (хуурамч host-оос хамгаална)
     const host = (process.env.SITE_URL || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "") || req.headers.host;
     // QPay-ээс тухайн дүнтэй нэхэмжлэх үүсгэнэ
@@ -54,6 +59,8 @@ module.exports = async (req, res) => {
       ct: L.cancelToken(o.code)
     });
   } catch (e) {
+    // Нэхэмжлэх үүсээгүй: энэ захиалгад хассан үлдэгдлийг буцаана
+    if (typeof stHeld !== "undefined" && stHeld) await SB.stockRelease(o.code);
     return res.status(502).json({ ok: false, error: "qpay_error" });
   }
 };

@@ -15,3 +15,7 @@
 # Серверийн код болон SQL-ийг гаднаас нээлттэй харуулахгүй (зөвхөн /api/* функцээр)
 /api/_*
   X-Robots-Tag: noindex
+
+# Service worker: үргэлж шинэ хувилбарыг шалгана (кэшлэхгүй)
+/sw.js
+  Cache-Control: no-cache

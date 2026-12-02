@@ -1,0 +1,89 @@
+/* =====================================================================
+   FINN · НЭМЭЛТ БОЛОМЖУУДЫН ЗАГВАР (extras.css) — extras.js-тэй хамт
+   ===================================================================== */
+
+/* ----- 1. Горимын шилжилт: хуучин дэлгэц хэвээр, шинэ нь тойргоор тэлнэ ----- */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}
+
+/* ----- 2. Өнгөт цаас ----- */
+.fx-confetti{position:fixed;inset:0;width:100%;height:100%;z-index:10000;pointer-events:none}
+
+/* ----- 3. Зураг томруулагч ----- */
+.fx-zoom{position:fixed;inset:0;z-index:9000;background:rgba(8,8,10,.94);display:grid;place-items:center;touch-action:none;overscroll-behavior:contain;animation:fzIn .22s ease both;user-select:none;-webkit-user-select:none}
+.fx-zoom.out{animation:fzOut .2s ease both}
+@keyframes fzIn{from{opacity:0}}
+@keyframes fzOut{to{opacity:0}}
+.fx-zoom img{max-width:94vw;max-height:86vh;object-fit:contain;transform-origin:center;transition:transform .18s ease-out;cursor:zoom-in;-webkit-user-drag:none}
+.fx-zoom.zoomed img{cursor:grab;transition:none}
+.fx-zoom button{position:absolute;border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:50%;width:46px;height:46px;font-size:26px;line-height:1;cursor:pointer;backdrop-filter:blur(6px)}
+.fx-zoom button:hover{background:rgba(255,255,255,.24)}
+.fz-x{top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px))}
+.fz-p{left:max(14px,env(safe-area-inset-left,0px));top:50%;margin-top:-23px}
+.fz-n{right:max(14px,env(safe-area-inset-right,0px));top:50%;margin-top:-23px}
+.fz-c{position:absolute;top:calc(26px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);color:#fff;font-size:13px;opacity:.8}
+.fz-h{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:16px;right:16px;text-align:center;color:rgba(255,255,255,.6);font-size:12px}
+@media (pointer:coarse){.fz-p,.fz-n{display:none}}
+
+/* ----- 4. Саяхан үзсэн ----- */
+.fx-recent{padding-block:28px 8px}
+.fx-rh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.fx-rh h2{margin:0;font-size:clamp(18px,2vw,22px);font-weight:700;letter-spacing:-.01em}
+.fx-rclear{border:0;background:none;color:var(--muted,#777);font-size:12.5px;text-decoration:underline;cursor:pointer}
+.fx-rrow{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(120px,15vw,170px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
+.fx-ri{scroll-snap-align:start;border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit;min-width:0}
+.fx-ri img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--bg2,#f3f3f3);transition:transform .35s}
+.fx-ri:hover img{transform:scale(1.03)}
+.fx-ri b{display:block;font-size:12.5px;font-weight:500;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-ri span{display:block;font-size:12.5px;font-weight:700;margin-top:2px}
+
+/* ----- 5. Хуваалцах товч ----- */
+.pd-share{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:8px;border:1px solid var(--line,#ddd);background:transparent;color:inherit;font-size:13px;cursor:pointer}
+.pd-share svg{width:17px;height:17px}
+.pd-share:hover{border-color:var(--ink,#111)}
+
+/* ----- 6. Хэмжээний заавар ----- */
+.sg-link{margin-left:10px;border:0;background:none;padding:0;color:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.85}
+.sg-link:hover{opacity:1;color:#e5172f}
+.fx-sg{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:fzIn .2s both}
+.fx-sg.out{animation:fzOut .2s both}
+.fx-sg-box{background:var(--bg,#fff);color:var(--ink,#111);width:min(560px,100%);max-height:80vh;overflow:auto;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));animation:sgUp .3s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sgUp{from{transform:translateY(40px)}}
+@media (min-width:700px){.fx-sg{align-items:center}.fx-sg-box{border-radius:6px}}
+.fx-sg-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.fx-sg-h button{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:inherit}
+.fx-sg-t{overflow-x:auto}
+.fx-sg table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.fx-sg th,.fx-sg td{padding:10px 8px;border-bottom:1px solid var(--line,#e5e5e5);text-align:center;white-space:nowrap}
+.fx-sg th{font-weight:700;background:var(--bg2,#f6f6f6)}
+.fx-sg tbody tr:hover{background:rgba(229,23,47,.05)}
+.fx-sg p{margin:12px 0 0;font-size:12.5px;color:var(--muted,#777)}
+
+/* ----- 7. Хайлтын санал ----- */
+.search{position:relative}
+.fx-sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:120;background:var(--bg,#fff);color:var(--ink,#111);border:1px solid var(--line,#ddd);box-shadow:0 18px 40px -18px rgba(0,0,0,.35);max-height:70vh;overflow:auto;animation:sgDrop .18s ease both;min-width:260px}
+@keyframes sgDrop{from{opacity:0;transform:translateY(-6px)}}
+.fx-sugg button{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border:0;border-bottom:1px solid var(--line,#eee);background:none;color:inherit;text-align:left;cursor:pointer}
+.fx-sugg button:hover,.fx-sugg button.on{background:var(--bg2,#f5f5f5)}
+.fx-sugg img{width:44px;height:44px;object-fit:cover;flex:none;background:var(--bg2,#f3f3f3)}
+.fx-sugg span{flex:1;min-width:0}
+.fx-sugg b{display:block;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-sugg mark{background:none;color:#e5172f;font-weight:700}
+.fx-sugg small{display:block;font-size:11.5px;color:var(--muted,#888)}
+.fx-sugg em{font-style:normal;font-size:12.5px;font-weight:700;white-space:nowrap}
+.fx-smore,.fx-snone{padding:10px 12px;font-size:12.5px;color:var(--muted,#888)}
+
+/* ----- 8. Суулгах санал ----- */
+.fx-inst{position:fixed;z-index:400;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:460px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px;background:var(--ink,#111);color:var(--bg,#fff);box-shadow:0 18px 40px -12px rgba(0,0,0,.5);transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.fx-inst.on{transform:none}
+.fx-inst img{width:44px;height:44px;border-radius:10px;flex:none}
+.fx-inst div{flex:1;min-width:0;font-size:12.5px;line-height:1.4}
+.fx-inst div b{font-size:13.5px}
+.fx-inst div span{display:block;opacity:.75}
+.fx-inst .ok{border:0;background:#e5172f;color:#fff;padding:10px 14px;font-weight:700;font-size:12.5px;cursor:pointer}
+.fx-inst .no{border:0;background:none;color:inherit;font-size:22px;line-height:1;opacity:.6;cursor:pointer;padding:4px}
+
+@media (prefers-reduced-motion:reduce){
+  .fx-zoom,.fx-sg,.fx-sg-box,.fx-sugg{animation:none}
+  .fx-inst{transition:none}
+}

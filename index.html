@@ -23,6 +23,10 @@
 <meta property="og:image" content="https://finn.mn/brand/og.jpg">
 <meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<!-- Утсанд апп шиг суулгах (PWA) -->
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FINN">
 <!-- Хөтчийн табын дүрс: хар дөрвөлжин дээр улаан налуу зураас -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2234%22 fill=%22%230a0a0a%22/%3E%3Cg transform=%22translate%2821%2C30%29%22%3E%3Cpath d=%22M14.0%2C0.0 L118.0%2C0.0 L109.0%2C15.0 L0.0%2C15.0 Z M0.0%2C22.0 L15.0%2C22.0 L15.0%2C100.0 L0.0%2C100.0 Z M15.0%2C52.0 L94.4%2C52.0 L86.4%2C67.0 L15.0%2C67.0 Z%22 fill=%22%23f4f4f4%22/%3E%3C/g%3E%3C/svg%3E">
 <!-- Утасны дэлгэцийн захыг бүрэн ашиглахыг зөвшөөрнө -->
@@ -1624,9 +1628,45 @@ textarea{resize:none;overflow:hidden;min-height:64px}
 .rd-tbl{border-collapse:collapse;margin:0 auto;font-size:13px}
 .rd-tbl th,.rd-tbl td{border:1px solid var(--line);padding:7px 12px;white-space:nowrap}
 .rd-tbl th{background:var(--bg2);color:var(--ink);font-weight:600}
+
+/* ===== ҮЛДЭГДЭЛ: дууссан карт, цөөн үлдсэн, анхааруулах хуудас ===== */
+.stock.low{color:#e5172f;font-weight:600}.stock.low::before{background:#e5172f}
+.stock.out{color:#e5172f;font-weight:700;letter-spacing:.04em}.stock.out::before{background:#e5172f}
+/* Дууссан бараа: зураг саарал, дээр нь "ДУУССАН" */
+.card.soldout .ph img{filter:grayscale(1) opacity(.55)}
+.soldtag{position:absolute;z-index:3;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-8deg);padding:8px 14px;border:2px solid #e5172f;color:#e5172f;background:rgba(255,255,255,.9);font:800 13px/1 var(--display,system-ui);letter-spacing:.22em;pointer-events:none;white-space:nowrap}
+/* Энэ загварт карт дээр үлдэгдлийн мөр нуугддаг — цөөн үлдсэн, дууссан үед л харуулна */
+.card .stock.low,.card .stock.out{display:flex}
+.card.soldout .add{opacity:.5}
+.pd-stock{margin:6px 0 2px;font-size:13px;color:var(--muted)}
+/* Дууссан үеийн товч: саарал, дарагдахгүй */
+#mAdd:disabled,.card .add:disabled{opacity:.45!important;cursor:not-allowed}
+.pd-stock b{color:var(--ink)}
+.pd-stock.low,.pd-stock.low b{color:#e5172f}
+.pd-stock.out{padding:10px 12px;border:1px solid #e5172f;color:#e5172f;background:rgba(229,23,47,.06)}
+.pd-stock.out b{color:#e5172f}
+.soldbox{display:grid;gap:12px;text-align:center;padding:8px 0}
+.soldbox h3{margin:4px 0 0;font-size:18px}
+.soldbox p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.soldic{width:56px;height:56px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:#e5172f;color:#fff;font:800 28px/1 system-ui;animation:okpop .4s both}
+.solditems{display:grid;gap:8px;text-align:left;margin:6px 0}
+.sold-it{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--line)}
+.sold-it img{width:52px;height:52px;object-fit:cover;flex:none}
+.sold-it b{display:block;font-size:14px}
+.sold-it span{display:block;font-size:12.5px;color:#e5172f;margin-top:2px}
+
+/* ===== SKELETON: бараа ачаалагдах хүртэлх гялалзсан хоосон карт ===== */
+.skc{display:flex;flex-direction:column;gap:8px;min-width:0}
+.skc i,.skc b{display:block;background:linear-gradient(100deg,var(--line,#eee) 30%,rgba(255,255,255,.55) 50%,var(--line,#eee) 70%) 0 0/300% 100%;animation:skin 1.3s linear infinite}
+.skc i{aspect-ratio:3/4;width:100%}
+.skc b{height:11px;width:80%}.skc b.s{width:55%}.skc b.p{width:35%;height:13px}
+@keyframes skin{to{background-position:-150% 0}}
+@media (prefers-reduced-motion:reduce){.skc i,.skc b{animation:none}}
 </style>
 <!-- Хөдөлгөөн, анимейшн (хамгийн сүүлд ачаална) -->
 <link rel="stylesheet" href="/motion.css">
+<!-- Нэмэлт боломжууд: зураг томруулах, хайлтын санал, хэмжээний заавар г.м. -->
+<link rel="stylesheet" href="/extras.css">
 
 <!-- ===== ДЭЭД ЦЭС: лого, холбоосууд, сагсны товч ===== -->
 <!-- Хамгийн дээд хар мэдэгдлийн тууз -->
@@ -1952,8 +1992,26 @@ function renderFilters(){
 }
 // Тухайн бараа сагсанд хэд байгааг тоолно
 function qtyOf(id){ return cart.filter(x => keyId(x) === id).length; }
+// ===== ҮЛДЭГДЭЛ =====
+// Барааны үлдэгдэл: null = хязгааргүй, тоо = үлдсэн ширхэг
+function stockOf(p){ return p && p.stock !== null && p.stock !== undefined ? p.stock : null; }
+// Дууссан эсэх
+function soldOut(p){ return stockOf(p) === 0; }
+// Олон ширхэгээр сагслах боломжтой эсэх: захиалгаар ирэх, эсвэл 1-ээс олон үлдэгдэлтэй
+function multiQ(p){ return !!p && (p.pre || (stockOf(p) !== null && stockOf(p) > 1)); }
+// Дахиад нэгийг нэмж болох эсэх (үлдэгдлээс хэтрүүлэхгүй)
+function canAddMore(p){ const s = stockOf(p); return s === null || qtyOf(p.id) < s; }
+// Картан дээрх үлдэгдлийн мөр
+function stockLine(p){
+  const s = stockOf(p);
+  if (s === 0) return `<div class="stock out">Дууссан</div>`;
+  if (s !== null) return `<div class="stock ${s <= 3 ? "low" : ""}">${p.pre ? "Захиалгаар · " : ""}${s <= 3 ? "Цөөхөн үлдлээ · " : ""}${s} ширхэг үлдсэн</div>`;
+  return p.pre ? `<div class="stock pre">Солонгосоос захиалгаар · ${SHOP.preDays}</div>` : `<div class="stock">1 ширхэг үлдсэн</div>`;
+}
+// Үлдэгдэл хүрэлцэхгүй үед анхааруулна
+function stockWarn(p){ toast(soldOut(p) ? `«${p.name}» дууссан байна` : `«${p.name}» ${stockOf(p)} ширхэг л үлдсэн байна`); }
 // Картын товчны бичгийг шийднэ: Сонгох / Захиалах / Сагслах / Сагсанд ✓
-function addLabel(id){ const p = byId(id), n = qtyOf(id); if (p.options) return n ? `Сагсанд ${n} · сонгох` : "Сонгох"; return p.pre ? (n ? `Сагсанд ${n} · +1` : "Захиалах") : (n ? "Сагсанд ✓" : "Сагслах"); }
+function addLabel(id){ const p = byId(id), n = qtyOf(id); if (soldOut(p) && !n) return "Дууссан"; if (p.options) return n ? `Сагсанд ${n} · сонгох` : "Сонгох"; return multiQ(p) ? (n ? `Сагсанд ${n} · +1` : p.pre ? "Захиалах" : "Сагслах") : (n ? "Сагсанд ✓" : "Сагслах"); }
 // Сагсан дахь ижил барааг бүлэглэж тоог нь гаргана
 // Сонгосон өнгө/хэмжээнд ("Улаан / M") тохирох зургийг олно; олдохгүй бол гол зураг
 function imgFor(p, opt){
@@ -2065,16 +2123,16 @@ function renderGrid(){
   const rank = p => (p.cat !== "figures" ? 4 : 0) + (p.badge ? 1 : 0);
   if (sort === "pop") list = [...list].sort((a, b) => rank(b) - rank(a));
   // Карт бүрийн HTML: тэмдэг, зураг, цуврал, нэр, үлдэгдэл, үнэ, товч
-  $("grid").innerHTML = list.length ? list.map(p => `<article class="card">
+  $("grid").innerHTML = list.length ? list.map(p => `<article class="card ${soldOut(p) ? "soldout" : ""}">
       ${p.badge ? `<span class="badge ${p.badge === "Онцлох" ? "v" : p.badge === "360°" ? "r" : ""}">${esc(p.badge)}</span>` : ""}
-      <div class="phw"><button type="button" class="ph" data-open="${esc(p.id)}" aria-label="${esc(p.name)} дэлгэрэнгүй"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">${hov2(p) ? `<img class="ph2" src="${esc(hov2(p))}" alt="" loading="lazy" aria-hidden="true">` : ""}${salePct(p) ? `<span class="salepct">-${salePct(p)}%</span>` : ""}</button><button type="button" class="fav" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="Хадгалах"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.3 4.5 6.9 4.5c2 0 3.6 1.1 5.1 3 1.5-1.9 3.1-3 5.1-3 3.6 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2Z"/></svg></button></div>
+      <div class="phw">${soldOut(p) ? `<span class="soldtag" aria-hidden="true">ДУУССАН</span>` : ""}<button type="button" class="ph" data-open="${esc(p.id)}" aria-label="${esc(p.name)} дэлгэрэнгүй"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">${hov2(p) ? `<img class="ph2" src="${esc(hov2(p))}" alt="" loading="lazy" aria-hidden="true">` : ""}${salePct(p) ? `<span class="salepct">-${salePct(p)}%</span>` : ""}</button><button type="button" class="fav" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="Хадгалах"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.3 4.5 6.9 4.5c2 0 3.6 1.1 5.1 3 1.5-1.9 3.1-3 5.1-3 3.6 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2Z"/></svg></button></div>
       <div class="info">
         <div class="series">${esc(p.series)}</div>
         <div class="name">${esc(p.name)}</div>
         <div class="line">${esc(p.line)}</div>
-        ${p.pre ? `<div class="stock pre">Солонгосоос захиалгаар · ${SHOP.preDays}</div>` : `<div class="stock">1 ширхэг үлдсэн</div>`}
+        ${stockLine(p)}
         <div class="row"><span class="price ${salePct(p) ? "sale" : ""}">${salePct(p) ? `<s>${fmt(p.was)}</s>` : ""}${fmt(p.price)}</span>
-          <button type="button" class="add ${cart.includes(p.id) && !p.pre ? "in" : ""}" data-id="${p.id}">${addLabel(p.id)}</button></div>
+          <button type="button" class="add ${cart.includes(p.id) && !multiQ(p) ? "in" : ""}" data-id="${p.id}" ${soldOut(p) && !qtyOf(p.id) ? "disabled" : ""}>${addLabel(p.id)}</button></div>
       </div></article>`).join("") : `<div class="none">“${esc(query)}” олдсонгүй. Өөр нэрээр хайж үзээрэй.</div>`;
   // Сагсны тоог шинэчилнэ
   renderCount();
@@ -2104,11 +2162,13 @@ function removeOne(id){
   toast(qtyOf(id) ? `${byId(id).name} · ${qtyOf(id)} ш үлдлээ` : `${byId(id).name} сагснаас хасагдлаа`);
 }
 function toggle(id){
-  const p = byId(id), adding = p.pre || !cart.includes(id);
+  const p = byId(id), adding = multiQ(p) || !cart.includes(id);
+  // Үлдэгдэл хүрэлцэхгүй бол нэмэхгүй, анхааруулна
+  if (adding && !canAddMore(p)) return stockWarn(p);
   const opt = String(id).split("::")[1];
   cart = adding ? [...cart, id] : cart.filter(x => x !== id);
   save(); renderGrid();
-  if (adding){ toast(p.name + (opt ? ` · ${opt}` : "") + (p.pre ? ` (${cart.filter(x => x === id).length} ш)` : "") + " сагсанд орлоо"); $("openCart").classList.remove("bump"); void $("openCart").offsetWidth; $("openCart").classList.add("bump"); }
+  if (adding){ toast(p.name + (opt ? ` · ${opt}` : "") + (multiQ(p) ? ` (${cart.filter(x => x === id).length} ш)` : "") + " сагсанд орлоо"); $("openCart").classList.remove("bump"); void $("openCart").offsetWidth; $("openCart").classList.add("bump"); }
 }
 // ===== GAN ХЭСГҮҮДИЙН ХАВТАН ба GAN DROPS =====
 // Хэсэг бүрт тайлбар (хавтан дээр жижгээр харагдана)
@@ -2211,10 +2271,12 @@ function openModal(id){
         <div class="series">${esc(p.series)}</div><h3>${esc(p.name)}</h3>
         <button type="button" class="pd-rate" id="rateLink" hidden><span class="stars" id="rateStars"></span><span id="rateTxt"></span></button>
         <div class="pd-price ${salePct(p) ? "sale" : ""}">${salePct(p) ? `<s>${fmt(p.was)}</s>` : ""}${fmt(p.price)}${salePct(p) ? `<span class="pct">-${salePct(p)}%</span>` : ""}</div>
+        ${stockOf(p) !== null ? `<!-- Үлдэгдэл: дууссан бол анхааруулга, цөөн бол улаанаар -->
+        <div class="pd-stock ${soldOut(p) ? "out" : stockOf(p) <= 3 ? "low" : ""}">${soldOut(p) ? "<b>Дууссан</b> · Энэ бараа одоогоор үлдэгдэлгүй байна" : `Үлдэгдэл: <b>${stockOf(p)} ширхэг</b>${stockOf(p) <= 3 ? " · цөөхөн үлдлээ" : ""}`}</div>` : ""}
         ${p.options ? p.options.map((o, oi) => `<div class="opt"><span>${esc(o.label)}</span><div class="chips">${o.values.map(v => `<button type="button" data-o="${oi}" aria-pressed="false">${esc(v)}</button>`).join("")}</div></div>`).join("") : ""}
-        ${p.pre && !p.options && qtyOf(id) ? `<!-- Сагсанд байгаа бол тоог − / + товчоор өөрчилнө -->
+        ${multiQ(p) && !p.options && qtyOf(id) ? `<!-- Сагсанд байгаа бол тоог − / + товчоор өөрчилнө -->
         <div class="pd-qty"><button type="button" id="mMinus" aria-label="Нэгийг хасах">${qtyOf(id) > 1 ? "−" : "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'/></svg>"}</button><span>Сагсанд <b>${qtyOf(id)}</b> ш</span><button type="button" id="mPlus" aria-label="Нэгийг нэмэх">+</button></div>` : ""}
-        <button type="button" class="add ${cart.includes(id) && !p.pre ? "in" : ""}" id="mAdd" ${p.pre && !p.options && qtyOf(id) ? "hidden" : ""}>${p.pre ? (qtyOf(id) ? `Сагсанд ${qtyOf(id)} ш · нэгийг нэмэх` : "Захиалах") : cart.includes(id) ? "Сагсанд байна ✓ (хасах)" : "Сагсанд хийх"}</button>
+        <button type="button" class="add ${cart.includes(id) && !multiQ(p) ? "in" : ""}" id="mAdd" ${multiQ(p) && !p.options && qtyOf(id) ? "hidden" : ""} ${soldOut(p) && !qtyOf(id) ? "disabled" : ""}>${soldOut(p) && !qtyOf(id) ? "Дууссан" : multiQ(p) ? (qtyOf(id) ? `Сагсанд ${qtyOf(id)} ш · нэгийг нэмэх` : p.pre ? "Захиалах" : "Сагсанд хийх") : cart.includes(id) ? "Сагсанд байна ✓ (хасах)" : "Сагсанд хийх"}</button>
         <!-- Энэ бараа (бүх өнгө/хэмжээ) сагсанд байвал бүгдийг нь хасах -->
         <button type="button" class="pd-rm" id="mRm" ${cart.some(x => keyId(x) === id) ? "" : "hidden"}>Сагснаас хасах</button>
         <!-- Сагсанд бараа байвал шууд захиалга өгөх -->
@@ -2256,7 +2318,7 @@ function openModal(id){
   // Өнгө/хэмжээтэй бараа: бүх сонголт хийгдэх хүртэл товч идэвхгүй
   if (p.options){
     const sel = p.options.map(() => null);
-    const ab = $("mAdd"); ab.textContent = "Сонголтоо хийнэ үү"; ab.disabled = true; ab.style.opacity = .55;
+    const ab = $("mAdd"); ab.textContent = soldOut(p) ? "Дууссан" : "Сонголтоо хийнэ үү"; ab.disabled = true; ab.style.opacity = .55;
     // Сонгосон өнгөний зургийг цомогт харуулна (зураг галерейд байхгүй бол эхний зургийг түр сольно)
     const showVariant = v => {
       const u = imgFor(p, v); if (!u || u === p.img && !(p.imgColor && Object.values(p.imgColor).includes(v))) return;
@@ -2274,8 +2336,9 @@ function openModal(id){
     // Товчны төлөвийг шинэчилнэ (дарагдсан, идэвхгүй)
     const paint = () => {
       $("modal").querySelectorAll(".chips button").forEach(x => x.setAttribute("aria-pressed", sel[+x.dataset.o] === x.textContent));
-      const ok = sel.every(Boolean); ab.disabled = !ok; ab.style.opacity = ok ? 1 : .55;
-      ab.textContent = ok ? `Сагсанд нэмэх · ${sel.join(" / ")}` : "Сонголтоо хийнэ үү";
+      const ok = sel.every(Boolean) && canAddMore(p); ab.disabled = !ok; ab.style.opacity = ok ? 1 : .55;
+      // Үлдэгдэл дууссан / хүрэлцэхгүй бол сонголтоос үл хамааран идэвхгүй
+      ab.textContent = !canAddMore(p) ? (soldOut(p) ? "Дууссан" : "Үлдэгдэл хүрэлцэхгүй") : ok ? `Сагсанд нэмэх · ${sel.join(" / ")}` : "Сонголтоо хийнэ үү";
     };
     // Сонгосон өнгөнд байгаа хэмжээг л идэвхтэй үлдээнэ
     const avail = () => {
@@ -2299,7 +2362,7 @@ function openModal(id){
     });
     // Ганц утгатай сонголтыг (жишээ нь "Хэмжээ: Free") автоматаар сонгоно
     p.options.forEach((o, oi) => { if (o.values.length === 1) { const b = $("modal").querySelector(`.chips button[data-o="${oi}"]`); if (b) b.click(); } });
-    ab.onclick = () => { if (!sel.every(Boolean)) return; toggle(id + "::" + sel.join(" / ")); ab.textContent = "Нэмэгдлээ ✓ · дахин нэмэх";
+    ab.onclick = () => { if (!sel.every(Boolean)) return; if (!canAddMore(p)) return stockWarn(p); toggle(id + "::" + sel.join(" / ")); ab.textContent = canAddMore(p) ? "Нэмэгдлээ ✓ · дахин нэмэх" : "Нэмэгдлээ ✓";
       $("mGo").hidden = false; $("mGo").querySelector("span").textContent = `(${cart.length})`; $("mRm").hidden = false; };
   } else {
     // Цонхыг гүйлгэлтийн байрлалаа алдалгүй дахин зурна
@@ -2328,7 +2391,10 @@ function openModal(id){
   st.addEventListener("pointerup", end); st.addEventListener("pointercancel", end);
 }
 // Зургийг бүтэн дэлгэцээр харуулна (дарахад хаагдана)
-function zoomImg(src){ const z = document.createElement("div"); z.className = "zoom"; z.innerHTML = `<img src="${esc(src)}" alt="">`; z.onclick = () => z.remove(); document.body.appendChild(z); }
+function zoomImg(src){
+  // Томруулдаг харагч (extras.js): хоёр хуруу / хулганы дугуйгаар томруулж, чирж харна, цомгийн зургуудыг гүйлгэнэ
+  if (window.finnZoom) { const car = $("car"); return window.finnZoom(src, car ? [...car.querySelectorAll("img")].map(i => i.src) : [src]); }
+  const z = document.createElement("div"); z.className = "zoom"; z.innerHTML = `<img src="${esc(src)}" alt="">`; z.onclick = () => z.remove(); document.body.appendChild(z); }
 // Одоор харуулах: ★★★★☆
 const starTxt = r => "★★★★★".slice(0, Math.round(r)) + "☆☆☆☆☆".slice(0, 5 - Math.round(r));
 
@@ -2451,7 +2517,7 @@ function renderCart(){
   const sub = items.reduce((s, p) => s + p.price, 0), total = withDisc(sub);
   // Сагсны HTML: бараанууд, сануулга, нийт дүн, маягт
   $("sheetBody").innerHTML = `
-    <div class="items">${groupCart(cart).map(({ k, p, n, opt }) => `<div class="it"><img src="${esc(imgFor(p, opt))}" alt=""><div><div class="n">${esc(p.name)}</div>${opt ? `<div class="p">${esc(opt)}</div>` : ""}<div class="p">${fmt(p.price)}${n > 1 ? ` × ${n}` : ""}${p.pre ? " · захиалгаар" : ""}</div><button type="button" class="rm" data-id="${esc(k)}">Сагснаас хасах</button></div>${p.pre ? `<div class="qty"><button type="button" class="dec" data-id="${esc(k)}" aria-label="Хасах">−</button><b>${n}</b><button type="button" class="inc" data-id="${esc(k)}" aria-label="Нэмэх">+</button></div>` : ""}</div>`).join("")}</div>
+    <div class="items">${groupCart(cart).map(({ k, p, n, opt }) => `<div class="it"><img src="${esc(imgFor(p, opt))}" alt=""><div><div class="n">${esc(p.name)}</div>${opt ? `<div class="p">${esc(opt)}</div>` : ""}<div class="p">${fmt(p.price)}${n > 1 ? ` × ${n}` : ""}${p.pre ? " · захиалгаар" : ""}</div><button type="button" class="rm" data-id="${esc(k)}">Сагснаас хасах</button></div>${multiQ(p) ? `<div class="qty"><button type="button" class="dec" data-id="${esc(k)}" aria-label="Хасах">−</button><b>${n}</b><button type="button" class="inc" data-id="${esc(k)}" aria-label="Нэмэх">+</button></div>` : ""}</div>`).join("")}</div>
     ${items.some(p => p.pre) ? `<div class="note">Захиалгаар ирэх бараа Солонгосоос ${SHOP.preDays}-т ирнэ. Төлбөрийг 100% урьдчилж төлнө.</div>` : ""}
     ${FIT_DISC ? `<div class="total" style="font-size:14px;font-weight:500"><span>FINN Fit гишүүний хөнгөлөлт −${FIT_DISC}%</span><span>−${fmt(sub - total)}</span></div>` : ""}
     <div class="total"><span>Нийт (${items.length})</span><span>${fmt(total)}</span></div>
@@ -2485,13 +2551,63 @@ function renderCart(){
     if (!draft.name.trim()) return $("err").textContent = "Нэрээ бичнэ үү.";
     if (phone.length !== 8) return $("err").textContent = "Утасны дугаар 8 оронтой байх ёстой.";
     if (draft.delivery === "Хүргэлтээр" && !draft.address.trim()) return $("err").textContent = "Хүргэх хаягаа бичнэ үү.";
-    showDone(items, total);
+    // Төлбөр рүү шилжихээс өмнө үлдэгдлийг мэдээллийн сангаас шинээр шалгана
+    const btn = e.submitter || $("orderForm").querySelector(".primary"); if (btn) btn.disabled = true;
+    checkStock().then(ok => { if (btn) btn.disabled = false; if (ok) showDone(items, total); });
   });
+}
+// ===== ҮЛДЭГДЛИЙН ШАЛГАЛТ =====
+// Сагсан дахь үлдэгдэлтэй бараануудын одоогийн үлдэгдлийг мэдээллийн сангаас уншиж харьцуулна.
+// Хүрэлцэхгүй бол анхааруулах хуудсыг гаргаж false буцаана
+async function checkStock(){
+  const ids = [...new Set(cart.map(keyId))];
+  if (!sb || !ids.length) return true;
+  try {
+    const { data, error } = await sb.from("products").select("id,name,stock").in("id", ids);
+    if (error || !data) return true;   // stock багана байхгүй / сүлжээ: сервер өөрөө шалгана
+    const bad = [];
+    data.forEach(d => {
+      const p = byId(d.id); if (!p || d.stock === undefined) return;
+      // Сайтын үлдэгдлийг шинэчилнэ
+      p.stock = d.stock === null ? null : Math.max(0, d.stock | 0);
+      if (p.stock !== null && qtyOf(p.id) > p.stock) bad.push({ id: p.id, name: p.name, left: p.stock, want: qtyOf(p.id) });
+    });
+    if (bad.length) { renderGrid(); showSoldOut(bad); return false; }
+  } catch (e) {}
+  return true;
+}
+// Анхааруулах хуудас: аль бараа дууссан / хэд үлдсэнийг харуулж, сагсыг засах боломж өгнө
+function showSoldOut(list){
+  // Серверээс ирсэн үлдэгдлээр сайтын мэдээллийг шинэчилнэ
+  (list || []).forEach(x => { const p = byId(x.id); if (p && x.left !== undefined && x.left !== null) p.stock = Math.max(0, x.left | 0); });
+  renderGrid();
+  $("modal").hidden = true; $("scrim").hidden = false; $("sheet").hidden = false;
+  $("sheetTitle").textContent = "Үлдэгдэл хүрэлцэхгүй";
+  $("sheetBody").innerHTML = `<div class="soldbox">
+      <div class="soldic" aria-hidden="true">!</div>
+      <h3>Уучлаарай, зарим бараа дууссан байна</h3>
+      <p>Таныг сонгож байх хооронд дараах барааны үлдэгдэл өөрчлөгдсөн байна. Сагсаа засаад захиалгаа үргэлжлүүлнэ үү.</p>
+      <div class="solditems">${(list || []).map(x => { const p = byId(x.id) || {}; return `<div class="sold-it">
+        ${p.img ? `<img src="${esc(p.img)}" alt="">` : ""}<div><b>${esc(x.name || p.name || "")}</b>
+        <span>${x.left > 0 ? `${x.left} ширхэг л үлдсэн · та ${x.want} сонгосон` : "Дууссан · сагснаас хасагдана"}</span></div></div>`; }).join("")}</div>
+      <button class="primary" id="soldFix" type="button">Сагсыг засаад үргэлжлүүлэх</button>
+      <button class="ghost" id="soldBack" type="button">Өөр бараа үзэх</button>
+    </div>`;
+  // Сагсаас үлдэгдлээс хэтэрсэн хэсгийг хасна (дууссан бол бүхэлд нь)
+  $("soldFix").onclick = () => {
+    (list || []).forEach(x => {
+      const left = Math.max(0, x.left | 0); let n = 0;
+      cart = cart.filter(k => keyId(k) !== x.id || ++n <= left);
+    });
+    save(); renderGrid(); openCart();
+    toast("Сагсыг үлдэгдэлд тааруулж заслаа");
+  };
+  $("soldBack").onclick = () => { closeAll(); $("shop").scrollIntoView({ behavior: "smooth" }); };
 }
 // Сагсан дахь +, −, Хасах товчнууд
 $("sheetBody").addEventListener("click", e => {
   const inc = e.target.closest(".inc"), dec = e.target.closest(".dec"), b = e.target.closest(".rm");
-  if (inc) cart = [...cart, inc.dataset.id];
+  if (inc) { const p = byId(inc.dataset.id); if (!canAddMore(p)) return stockWarn(p); cart = [...cart, inc.dataset.id]; }
   else if (dec) { const i = cart.lastIndexOf(dec.dataset.id); if (i > -1) cart = cart.filter((_, j) => j !== i); }
   else if (b) cart = cart.filter(x => x !== b.dataset.id);
   else return;
@@ -2551,6 +2667,8 @@ async function showDone(items, total){
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 25000);
       const r = await fetch(SHOP.qpayApi + "/qpay-create", { method: "POST", headers: { "Content-Type": "application/json", ...(await authHeader()) }, body: JSON.stringify(orderPayload(code)), signal: ctl.signal });
       clearTimeout(t);
+      // Үлдэгдэл дууссан бол дансны дэлгэц рүү биш, анхааруулах хуудас руу
+      if (r.status === 409) { const j = await r.json().catch(() => ({})); if (j.error === "sold_out") return showSoldOut(j.items); }
       if (r.ok) q = await r.json();
     } catch (e) {}
   }
@@ -2782,6 +2900,8 @@ function showBank(items, total, code, q){
         const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 10000);
         const r = await fetch(SHOP.orderApi, { method: "POST", headers: { "Content-Type": "application/json", ...(await authHeader()) }, body: JSON.stringify(orderPayload(code)), signal: ctl.signal });
         clearTimeout(t); sent = r.ok;
+        // Үлдэгдэл дууссан бол захиалга бүртгэгдээгүй: анхааруулах хуудас
+        if (r.status === 409) { const j = await r.json().catch(() => ({})); if (j.error === "sold_out") return showSoldOut(j.items); }
         // Цуцлах түлхүүр (дансаар төлөх захиалга)
         if (sent) { const j = await r.json().catch(() => ({})); window.__lastCt = j.ct || (q && q.ct) || "";
           // Дансаар төлөх захиалгыг ч "төлөгдөөгүй" жагсаалтад хадгална
@@ -2796,6 +2916,8 @@ function showBank(items, total, code, q){
 function showConfirmed(code, text, sent, paid){
   // QPay-ээр төлөгдсөн бол "төлөгдөөгүй" жагсаалтаас хасна
   if (paid) dropPending(code);
+  // Төлбөр амжилттай: өнгөт цаас цацна (extras.js)
+  if (paid && window.finnConfetti) setTimeout(window.finnConfetti, 250);
   // Сагсыг цэвэрлэхээс өмнө бараануудыг (зураг, тоо, сонголт) авч үлдэнэ
   const its = groupCart(cart).filter(x => x.p);
   cart = []; save(); renderGrid();
@@ -2851,7 +2973,16 @@ function showConfirmed(code, text, sent, paid){
 
 
 // ===== ЭХЛҮҮЛЭХ: шүүлт ба барааг анх удаа зурна =====
-renderFilters(); renderGrid(); renderZones(); renderDrops();
+// Бараа мэдээллийн сангаас ирэх хүртэл гялалзсан хоосон карт (skeleton) харуулна
+function showSkeleton(){
+  $("grid").innerHTML = Array.from({ length: 8 }, () => `<div class="skc" aria-hidden="true"><i></i><b></b><b class="s"></b><b class="p"></b></div>`).join("");
+  renderCount();
+}
+// Skeleton хэвээр байвал (сүлжээ удаан, бүртгэл ажиллахгүй) жинхэнэ жагсаалтыг харуулна
+function gridReady(){ if ($("grid").querySelector(".skc")) renderGrid(); }
+renderFilters(); showSkeleton(); renderZones(); renderDrops();
+// 6 секундээс удаан бол хүлээхгүй
+setTimeout(gridReady, 6000);
 
 // =====================================================================
 // САЙТЫН ТОХИРГОО (админ хэсгээс өөрчилнө): холбоо барих, нүүр, асуулт, өнгө, лого
@@ -2957,6 +3088,8 @@ const PERK_IC = {
 };
 function applySettings(st){
   if (!st || typeof st !== "object") return;
+  // Хэмжээний заавар (админ → Тохиргоо → 📏 Хэмжээ): extras.js барааны цонхонд харуулна
+  window.FINN_SG = { clothes: typeof st.sgClothes === "string" ? st.sgClothes : "", shoes: typeof st.sgShoes === "string" ? st.sgShoes : "" };
   // Холбоо барих
   for (const k of ["phone", "instagram", "facebook", "address", "preDays"]) if (typeof st[k] === "string") SHOP[k] = st[k];
   // Гүйдэг тууз: админаас тусад нь тохируулсан бол (текст, дүрс, зураг/GIF)
@@ -3516,6 +3649,8 @@ async function loadDbProducts(){
     delete x.labels;
     return { ...x, id: d.id, cat: d.cat, series: d.series || "", name: d.name, line: d.line || "", price: d.price, was: d.was || null,
       badge: d.badge || null, desc: d.descr || x.desc || "", pre: !!d.pre, img: imgs[0] || x.img || "",
+      // Үлдэгдэл: null = хязгааргүй (хуучин бараа), тоо = үлдсэн ширхэг
+      stock: d.stock === undefined || d.stock === null ? null : Math.max(0, d.stock | 0),
       // Олон зурагтай бол галерей: [зураг, нэр] хэлбэрээр (нэрийг extra.labels-ээс)
       gallery: imgs.length > 1 ? imgs.map((src, i) => [src, labels[i] || "Зураг " + (i + 1)]) : undefined,
       options: d.options && d.options.length ? d.options : undefined };
@@ -3550,6 +3685,8 @@ async function loadDbProducts(){
       if (ev === "PASSWORD_RECOVERY") { await loadMe(); openAcct("newpw"); }
     });
     await Promise.all([loadMe(), loadDbProducts().catch(() => {}), loadSettings().catch(() => {})]);
+    // Мэдээллийн сангаас бараа ирээгүй бол кодонд байгаа жагсаалтыг харуулна
+    gridReady();
     // FINN Fit-ээс "#p/<барааны id>" холбоосоор ирвэл тэр барааг шууд нээнэ
     hashRoute();
     // Сайт нээлттэй үед ийм холбоос дарвал ч ажиллана
@@ -3560,7 +3697,7 @@ async function loadDbProducts(){
     // Хаягийн мөрөөс токенуудыг цэвэрлэнэ
     if (fromOAuth) { toast(oauthErr ? "Facebook нэвтрэлт цуцлагдлаа" : me ? `Тавтай морил, ${me.username} 👋` : "Нэвтэрлээ"); }
     if (fromLink || fromOAuth) history.replaceState(null, "", location.pathname);
-  } catch (e) { /* Бүртгэл ажиллахгүй үед дэлгүүр хэвийн ажиллана */ heroDone(); }
+  } catch (e) { /* Бүртгэл ажиллахгүй үед дэлгүүр хэвийн ажиллана */ heroDone(); gridReady(); }
 })();
 
 // ===== БИЧИХ ТАЛБАР (хаяг, тайлбар, сэтгэгдэл): бичихэд өндөр нь өсч бүх бичиг харагдана =====
@@ -3570,3 +3707,5 @@ document.addEventListener("focusin", e => { if (e.target.tagName === "TEXTAREA")
 </script>
 <!-- Хөдөлгөөн: гүйлгэхэд гарч ирэх, сагс руу нисэх, parallax -->
 <script src="/motion.js" defer></script>
+<!-- Нэмэлт боломжууд -->
+<script src="/extras.js" defer></script>

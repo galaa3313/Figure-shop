@@ -26,6 +26,8 @@ async function order(b) {
   // Хамгийн ихдээ 30 төрлийн бараа
   const items = Array.isArray(b.items) ? b.items.slice(0, 30) : [];
   const lines = []; let total = 0;
+  // Үлдэгдэлтэй (stock тоотой) бараанууд: [{ id, n }] — сервер stock_take-ээр хасна
+  const stock = [];
   // Бараа бүрийг шалгаж үнийг нэмнэ
   for (const it of items) {
     // Жагсаалтад байхгүй бараа бол захиалгыг хүлээж авахгүй
@@ -39,8 +41,10 @@ async function order(b) {
     const p = dbp || (SB.ready() ? null : PRODUCTS[pid]); if (!p) return null;
     // Тоо ширхэг 1–20 хооронд
     const n = Math.min(20, Math.max(1, Math.round(Number(it.n) || 1)));
-    // Бэлэн фигур 1 ширхэг л байдаг
-    if (!p.pre && n > 1) return null;
+    // Бэлэн бараа: үлдэгдэл бичээгүй бол 1 ширхэг л (хуучин дүрэм), үлдэгдэлтэй бол үлдэгдлээс ихгүй
+    const hasStock = p.stock !== null && p.stock !== undefined;
+    if (!p.pre && !hasStock && n > 1) return null;
+    if (hasStock) stock.push({ id: pid, n });
     const opt = clip(it.opt, 60);
     // Өнгө/хэмжээ нь сайтад байгаа сонголтын нэг мөн эсэхийг шалгана
     if (p.options.length) {
@@ -53,7 +57,7 @@ async function order(b) {
   }
   // Хоосон сагс хүлээж авахгүй
   if (!lines.length) return null;
-  return { ...o, total, items: lines.join("; ") };
+  return { ...o, total, items: lines.join("; "), stock };
 }
 
 // Telegram-д илгээх захиалгын текст

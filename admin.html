@@ -77,6 +77,54 @@ td small{color:var(--muted);display:block}
 .stkbar button{border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:12.5px;cursor:pointer}
 .stkbar button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .stkbar .r{color:#e5172f;font-weight:600}
+/* ----- Барааны харагдац: Карт | Хүснэгт | Үлдэгдэл ----- */
+.pviews{display:flex;flex-wrap:wrap;gap:0;margin:0 0 12px;border-bottom:1px solid var(--line)}
+.pviews button{border:0;border-bottom:2px solid transparent;background:none;padding:10px 14px;font-size:13.5px;cursor:pointer;color:var(--muted)}
+.pviews button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.pviews .xl{margin-left:auto;color:#1d6f42;font-weight:600}
+.pviews .xl:hover{background:rgba(29,111,66,.08)}
+/* Excel шиг хүснэгт */
+.tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tbar .mut{font-size:12px}
+.tscroll{overflow:auto;max-height:75vh;border:1px solid var(--line)}
+.ptbl{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.ptbl th{position:sticky;top:0;z-index:2;background:var(--bg2);text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:600}
+.ptbl th.srt{cursor:pointer;user-select:none}.ptbl th.srt:hover{color:#e5172f}
+.ptbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;vertical-align:middle;background:var(--bg)}
+.ptbl tr.off td{opacity:.55}
+.ptbl td input:not([type=checkbox]),.ptbl td select{width:100%;min-width:90px;border:0;background:transparent;padding:8px;font:inherit;color:inherit;border-radius:0}
+.ptbl td input[data-k="name"]{min-width:220px}
+/* Excel шиг нягт мөр: оролтын өндрийг багасгана */
+.ptbl td input:not([type=checkbox]),.ptbl td select{height:34px;min-height:0;margin:0;box-shadow:none}
+.ptbl td input[type=checkbox]{width:17px;height:17px;margin:8px}
+.ptbl td input:focus,.ptbl td select:focus{outline:2px solid #1e6fff;outline-offset:-2px;background:var(--bg)}
+.ptbl td.tn input{text-align:right;min-width:80px}
+.ptbl td.tc{text-align:center}
+.ptbl td.ti{width:44px;padding:3px}.ptbl td.ti img{width:38px;height:38px;object-fit:cover;display:block}
+.ptbl td.chg,.ptbl td.chg input,.ptbl td.chg select{background:#fff6c7}
+.ptbl td.z input{color:#e5172f;font-weight:700}.ptbl td.lw input{color:#b07800;font-weight:600}
+.ptbl tfoot td{position:sticky;bottom:0;background:var(--bg2);padding:8px;font-size:12.5px}
+.ptbl .ted{border:0;background:none;cursor:pointer;font-size:15px;padding:6px 10px}
+.ptbl.hold td{padding:8px}
+/* Үлдэгдлийн цонх */
+.sttiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.sttile{border:1px solid var(--line);padding:12px 14px}
+.sttile b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.sttile span{font-size:12px;color:var(--muted)}
+.sttile.r b{color:#e5172f}.sttile.y b{color:#b07800}
+.stlist{display:grid;gap:8px}
+.strow{display:grid;grid-template-columns:48px minmax(0,1fr) 84px auto;gap:12px;align-items:center;border:1px solid var(--line);padding:8px 10px}
+.strow img{width:48px;height:48px;object-fit:cover}
+.strow.out{border-color:#e5172f;background:rgba(229,23,47,.04)}.strow.low{border-color:#e6b800;background:rgba(230,184,0,.06)}
+.stn b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stn span{font-size:12px;color:var(--muted)}
+.stc{text-align:center}.stc .big{display:block;font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.stc small{font-size:11px;color:var(--muted)}
+.strow.out .big{color:#e5172f}.strow.low .big{color:#b07800}
+.sta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.sta button{border:1px solid var(--line);background:var(--bg);padding:7px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.sta button:hover:not(:disabled){border-color:var(--ink)}
+.sta input{width:72px;padding:7px 8px;border:1px solid var(--line);background:var(--bg);color:inherit}
+.sth{margin:26px 0 10px;font-size:15px}
+@media (max-width:760px){.strow{grid-template-columns:44px minmax(0,1fr) 64px}.sta{grid-column:1/-1;justify-content:flex-start}}
 .msg{padding:40px 0;text-align:center;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;z-index:9}
 @media (max-width:640px){.form{grid-template-columns:minmax(0,1fr)}}
@@ -1522,9 +1570,18 @@ async function showProducts(editId){
     ${!list.length ? `<div class="empty"><p><b>Мэдээллийн санд бараа алга.</b> Сайтад одоо байгаа бүх барааг нэг товчоор оруулбал энд жагсаалтаар харж, зураг, үнийг нь засах боломжтой болно.</p><button class="btn dark" id="seed">Одоогийн барааг оруулах</button></div>` : ""}
     ${testOn ? `<div class="tlink"><span>🧪 Туршилтын холбоос:</span><input id="tlurl" readonly value="${esc(location.origin + "/#qpaytest")}"><button class="btn" id="tlcp" type="button">📋 Хуулах</button></div>` : ""}
     <div id="pform"></div>
+    <!-- Харагдац: Карт | Хүснэгт (Excel шиг засна) | Үлдэгдэл — бүгд нэг өгөгдөл, нэгд засахад бусдад шууд харагдана -->
+    <div class="pviews" id="pviews" role="tablist">
+      <button type="button" data-pv2="cards" role="tab">🖼 Карт</button>
+      <button type="button" data-pv2="table" role="tab">📋 Хүснэгт</button>
+      <button type="button" data-pv2="stock" role="tab">📦 Үлдэгдэл</button>
+      <button type="button" class="xl" id="pxls" title="Одоо харагдаж буй (хайлт, шүүлтүүртэй) барааг Excel файлаар татна">⬇ Excel татах</button>
+    </div>
     <!-- Үлдэгдлийн шүүлтүүр, тайлбар -->
     <div class="stkbar" id="stkbar"></div>
-    <div class="plist" id="plist"></div>`;
+    <div class="plist" id="plist"></div>
+    <div id="ptable" hidden></div>
+    <div id="pstock" hidden></div>`;
   // Жагсаалт зурах (хайлтаар шүүнэ)
   // ----- Үлдэгдлийн хяналт -----
   const hasStock = list.some(x => "stock" in x);                 // stock багана байгаа эсэх
@@ -1536,20 +1593,21 @@ async function showProducts(editId){
   const setStock = async (x, v) => {
     const { error } = await sb.from("products").update({ stock: v }).eq("id", x.id);
     if (error) return toast(/stock/.test(error.message) ? "Эхлээд finn-stock.sql-ийг Supabase дээр ажиллуулна уу" : "Алдаа: " + error.message);
-    x.stock = v; draw($("pq").value);
+    x.stock = v; redraw();
     toast(v === null ? `«${x.name}» — хязгааргүй` : `«${x.name}» үлдэгдэл: ${v}`);
   };
   const draw = q => {
-    const rows = list.filter(x => (!q || (x.name + " " + (x.series || "")).toLowerCase().includes(q.toLowerCase())) && (!stF || (stF === "out" ? stOf(x) === 0 : stCls(x) === "low")));
+    const rows = list.filter(x => (!q || (x.name + " " + (x.series || "")).toLowerCase().includes(q.toLowerCase())) && (!stF || (stF === "out" ? stOf(x) === 0 : stF === "inf" ? stOf(x) === null : stCls(x) === "low")));
     // Дээд мөр: дууссан, цөөн үлдсэн барааны тоо ба шүүлтүүр
     const nOut = list.filter(x => stOf(x) === 0).length, nLow = list.filter(x => stCls(x) === "low").length;
     $("stkbar").innerHTML = hasStock ? `<span>📦 Үлдэгдэл:</span>
       <button type="button" data-sf="" aria-pressed="${stF === ""}">Бүгд (${list.length})</button>
       <button type="button" data-sf="out" aria-pressed="${stF === "out"}" class="${nOut ? "r" : ""}">Дууссан (${nOut})</button>
       <button type="button" data-sf="low" aria-pressed="${stF === "low"}">Цөөн үлдсэн ≤${LOW} (${nLow})</button>
+      <button type="button" data-sf="inf" aria-pressed="${stF === "inf"}">Хязгааргүй (${list.filter(x => stOf(x) === null).length})</button>
       <span class="mut">−/+ дарж нэмж хасна, тоон дээр дарж шууд бичнэ. Захиалгад автоматаар хасагдаж, цуцлагдвал буцна.</span>`
       : `<span class="mut">📦 Үлдэгдэл хянах бол Supabase дээр <b>finn-stock.sql</b>-ийг нэг удаа ажиллуулна уу.</span>`;
-    $("stkbar").querySelectorAll("[data-sf]").forEach(b => b.onclick = () => { stF = b.dataset.sf; draw($("pq").value); });
+    $("stkbar").querySelectorAll("[data-sf]").forEach(b => b.onclick = () => { stF = b.dataset.sf; redraw(); });
     $("plist").innerHTML = rows.map(x => `<div class="pc ${x.active ? "" : "off"} ${stCls(x)}" data-row>${selBox(x.id)}
       <img src="${esc((x.images || [])[0] || "")}" alt="" loading="lazy">
       <div><b>${esc(x.name)}</b><br><span class="mut">${CATS[x.cat] || x.cat} · ${x.pre ? "Захиалгаар" : "Бэлэн"}</span><br>${x.was ? `<s class="mut">${fmt(x.was)}</s> ` : ""}<b>${fmt(x.price)}</b> ${x.active ? "" : '<span class="tag no">нуусан</span>'}</div>
@@ -1583,7 +1641,188 @@ async function showProducts(editId){
       toast(x.active ? "Сайтаас нуулаа" : "Сайтад харагдана"); showProducts();
     });
   };
-  draw(""); $("pq").oninput = e => draw(e.target.value);
+  // =========================================================
+  // ХАРАГДАЦ: Карт | Хүснэгт | Үлдэгдэл (нэг list өгөгдлийг хуваалцана)
+  // =========================================================
+  let PV = "cards"; try { PV = localStorage.getItem("finn-admin-pview") || "cards"; } catch (e) {}
+  const catName = id => CATS[id] || id;
+  const q0 = () => ($("pq").value || "").trim().toLowerCase();
+  // Хайлт + үлдэгдлийн шүүлтүүрээр шүүсэн мөрүүд (Excel татахад ч ашиглана)
+  const visible = () => list.filter(x => (!q0() || (x.name + " " + (x.series || "")).toLowerCase().includes(q0())) && (!stF || (stF === "out" ? stOf(x) === 0 : stF === "inf" ? stOf(x) === null : stCls(x) === "low")));
+  // Идэвхтэй харагдацыг зурна
+  const redraw = () => {
+    $("pviews").querySelectorAll("[data-pv2]").forEach(b => b.setAttribute("aria-selected", b.dataset.pv2 === PV));
+    $("plist").hidden = PV !== "cards"; $("ptable").hidden = PV !== "table"; $("pstock").hidden = PV !== "stock";
+    // Олноор сонгох мөр зөвхөн картын харагдацад
+    const sb2 = $("plist").previousElementSibling; if (sb2 && sb2.classList.contains("selbar")) sb2.hidden = PV !== "cards";
+    draw($("pq").value);
+    if (PV === "table") drawTable(); if (PV === "stock") drawStock();
+  };
+  $("pviews").querySelectorAll("[data-pv2]").forEach(b => b.onclick = () => {
+    if (PV === "table" && Object.keys(dirty).length && !confirm("Хүснэгтэд хадгалаагүй өөрчлөлт байна. Хадгалахгүйгээр шилжих үү?")) return;
+    if (PV === "table") dirty = {};
+    PV = b.dataset.pv2; try { localStorage.setItem("finn-admin-pview", PV); } catch (e) {} redraw();
+  });
+
+  // ---------- 📋 ХҮСНЭГТ (Excel шиг): нүдэн дээр шууд засаж, нэг товчоор хадгална ----------
+  let dirty = {};                       // { id: { талбар: шинэ утга } }
+  let sortK = "", sortD = 1;            // эрэмбэлэх багана, чиглэл
+  const COLS = [                        // [талбар, гарчиг, төрөл]
+    ["img", "", "img"], ["name", "Нэр", "text"], ["cat", "Ангилал", "cat"], ["series", "Брэнд", "text"],
+    ["price", "Үнэ ₮", "num"], ["was", "Хуучин үнэ", "num"], ["stock", "Үлдэгдэл", "stock"],
+    ["pre", "Төрөл", "pre"], ["active", "Сайтад", "bool"], ["sort", "Эрэмбэ", "num"]
+  ].filter(c => c[0] !== "stock" || hasStock);
+  // Мөрийн одоогийн утга (засварласан бол шинэ утга)
+  const val = (x, k) => dirty[x.id] && k in dirty[x.id] ? dirty[x.id][k] : x[k];
+  const cell = (x, [k, , t]) => {
+    const v = val(x, k), ch = dirty[x.id] && k in dirty[x.id] ? " chg" : "";
+    if (t === "img") return `<td class="ti"><img src="${esc((x.images || [])[0] || "")}" alt="" loading="lazy"></td>`;
+    if (t === "cat") return `<td class="${ch}"><select data-k="${k}">${Object.entries(CATS).map(([id, l]) => `<option value="${esc(id)}" ${id === v ? "selected" : ""}>${esc(l)}</option>`).join("")}${CATS[v] ? "" : `<option selected value="${esc(v)}">${esc(v)}</option>`}</select></td>`;
+    if (t === "pre") return `<td class="${ch}"><select data-k="${k}"><option value="0" ${v ? "" : "selected"}>Бэлэн</option><option value="1" ${v ? "selected" : ""}>Захиалгаар</option></select></td>`;
+    if (t === "bool") return `<td class="tc${ch}"><input type="checkbox" data-k="${k}" ${v ? "checked" : ""} aria-label="Сайтад харагдах"></td>`;
+    if (t === "stock") return `<td class="tn${ch} ${v === 0 ? "z" : v !== null && v !== undefined && v <= LOW ? "lw" : ""}"><input data-k="${k}" type="number" min="0" inputmode="numeric" placeholder="∞" value="${v === null || v === undefined ? "" : esc(v)}"></td>`;
+    if (t === "num") return `<td class="tn${ch}"><input data-k="${k}" type="number" inputmode="numeric" value="${v === null || v === undefined ? "" : esc(v)}"></td>`;
+    return `<td class="${ch}"><input data-k="${k}" value="${esc(v || "")}"></td>`;
+  };
+  const drawTable = () => {
+    let rows = visible();
+    if (sortK) rows = [...rows].sort((a, b) => { const A = val(a, sortK), B = val(b, sortK); return (A === B ? 0 : A === null || A === undefined ? 1 : B === null || B === undefined ? -1 : A > B ? 1 : -1) * sortD; });
+    const n = Object.keys(dirty).length;
+    // Доод мөр: нийт ширхэг, үлдэгдлийн нийт үнэ
+    const pcs = rows.reduce((s, x) => s + (Number(val(x, "stock")) || 0), 0), worth = rows.reduce((s, x) => s + (Number(val(x, "stock")) || 0) * (Number(val(x, "price")) || 0), 0);
+    $("ptable").innerHTML = `<div class="tbar"><button type="button" class="btn dark" id="tsave" ${n ? "" : "disabled"}>💾 Хадгалах${n ? ` (${n} бараа)` : ""}</button>
+        <button type="button" class="btn" id="tundo" ${n ? "" : "disabled"}>↺ Болих</button>
+        <span class="mut">Нүдэн дээр дарж засна · Enter/↓ доош шилжинэ · багана дарж эрэмбэлнэ · шар = хадгалаагүй</span></div>
+      <div class="tscroll"><table class="ptbl"><thead><tr>${COLS.map(([k, h]) => `<th data-sk="${k}" class="${k === "img" ? "" : "srt"}">${h}${sortK === k ? (sortD > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}<th></th></tr></thead>
+        <tbody>${rows.map(x => `<tr data-id="${esc(x.id)}" class="${x.active ? "" : "off"}">${COLS.map(c => cell(x, c)).join("")}<td><button type="button" class="ted" data-e2="${esc(x.id)}" title="Бүрэн засах (зураг, өнгө, хэмжээ)">✎</button></td></tr>`).join("")}</tbody>
+        <tfoot><tr><td colspan="${COLS.length + 1}">${rows.length} бараа${hasStock ? ` · Нийт үлдэгдэл: <b>${pcs} ширхэг</b> · Үлдэгдлийн үнэ: <b>${fmt(worth)}</b>` : ""}</td></tr></tfoot></table></div>`;
+    const tb = $("ptable");
+    // Нүд засахад: утгыг уншиж dirty-д хадгална (анхны утгатай тэнцвэл хасна)
+    const read = el => {
+      const id = el.closest("tr").dataset.id, x = list.find(r => r.id === id), k = el.dataset.k;
+      let v = el.type === "checkbox" ? el.checked : el.value;
+      if (k === "pre") v = v === "1";
+      if (k === "price" || k === "sort") v = Math.round(Number(v) || 0);
+      if (k === "was") v = v === "" ? null : Math.round(Number(v)) || null;
+      if (k === "stock") v = v === "" ? null : Math.max(0, Math.round(Number(v) || 0));
+      if (k === "name" || k === "series") v = String(v).trim();
+      const orig = x[k] === undefined ? null : x[k];
+      dirty[id] = dirty[id] || {};
+      if (v === orig || (v === "" && !orig)) delete dirty[id][k]; else dirty[id][k] = v;
+      if (!Object.keys(dirty[id]).length) delete dirty[id];
+      el.closest("td").classList.toggle("chg", !!(dirty[id] && k in dirty[id]));
+      const m = Object.keys(dirty).length;
+      $("tsave").disabled = $("tundo").disabled = !m; $("tsave").textContent = "💾 Хадгалах" + (m ? ` (${m} бараа)` : "");
+    };
+    tb.querySelectorAll("[data-k]").forEach(el => el.addEventListener("change", () => read(el)));
+    // Enter / ↓ / ↑ : ижил баганын доод/дээд нүд рүү
+    tb.querySelectorAll("input[data-k]:not([type=checkbox])").forEach(el => el.addEventListener("keydown", e => {
+      if (!["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+      e.preventDefault(); read(el);
+      const tr = e.key === "ArrowUp" ? el.closest("tr").previousElementSibling : el.closest("tr").nextElementSibling;
+      const nx = tr && tr.querySelector(`[data-k="${el.dataset.k}"]`); if (nx) { nx.focus(); nx.select && nx.select(); }
+    }));
+    // Эрэмбэлэх
+    tb.querySelectorAll("th.srt").forEach(th => th.onclick = () => { const k = th.dataset.sk; sortD = sortK === k ? -sortD : 1; sortK = k; drawTable(); });
+    // Бүрэн засах (зураг, өнгө, хэмжээ) — картын засах цонх
+    tb.querySelectorAll("[data-e2]").forEach(b => b.onclick = () => { showProducts(b.dataset.e2); scrollTo(0, 0); });
+    $("tundo").onclick = () => { dirty = {}; drawTable(); };
+    // Хадгалах: өөрчлөгдсөн бараа бүрийг мэдээллийн санд бичнэ
+    $("tsave").onclick = async () => {
+      const ids = Object.keys(dirty); if (!ids.length) return;
+      const bad = ids.filter(id => "price" in dirty[id] && !(dirty[id].price > 0) || "name" in dirty[id] && !dirty[id].name);
+      if (bad.length) return toast("Нэр хоосон, үнэ 0 байж болохгүй — улаан мөрийг засна уу");
+      const b = $("tsave"); b.disabled = true; b.innerHTML = '<span class="spin"></span>Хадгалж байна…';
+      let ok = 0, fail = 0;
+      for (const id of ids) {
+        const { error } = await sb.from("products").update(dirty[id]).eq("id", id);
+        if (error) { fail++; continue; }
+        Object.assign(list.find(r => r.id === id), dirty[id]); delete dirty[id]; ok++;
+      }
+      toast(fail ? `${ok} хадгалагдлаа, ${fail} алдаатай` : `✓ ${ok} бараа хадгалагдлаа · сайтад шууд харагдана`);
+      redraw();
+    };
+  };
+
+  // ---------- 📦 ҮЛДЭГДЭЛ: тоолго, бараа ирэхэд нэмэх, хөдөлгөөний түүх ----------
+  let HOLDS = null;                     // захиалгаар хасагдсан / буцсан үлдэгдлийн түүх
+  const drawStock = async () => {
+    const box = $("pstock");
+    if (!hasStock) { box.innerHTML = `<p class="msg">📦 Үлдэгдэл хянахын тулд Supabase дээр <b>finn-stock.sql</b>-ийг нэг удаа ажиллуулна уу.</p>`; return; }
+    const rows = visible().sort((a, b) => (stOf(a) === null) - (stOf(b) === null) || (stOf(a) ?? 1e9) - (stOf(b) ?? 1e9));
+    const tracked = list.filter(x => stOf(x) !== null);
+    const pcs = tracked.reduce((s, x) => s + stOf(x), 0), worth = tracked.reduce((s, x) => s + stOf(x) * x.price, 0);
+    const tile = (n, t, c = "") => `<div class="sttile ${c}"><b>${n}</b><span>${t}</span></div>`;
+    box.innerHTML = `<div class="sttiles">
+        ${tile(list.length, "Нийт бараа")}${tile(tracked.length, "Үлдэгдэл хөтөлж буй")}
+        ${tile(list.filter(x => stOf(x) === 0).length, "Дууссан", "r")}${tile(list.filter(x => stCls(x) === "low").length, `Цөөн үлдсэн ≤${LOW}`, "y")}
+        ${tile(pcs, "Нийт ширхэг")}${tile(fmt(worth), "Үлдэгдлийн нийт үнэ")}</div>
+      <div class="stlist">${rows.map(x => `<div class="strow ${stCls(x)}" data-sid="${esc(x.id)}">
+          <img src="${esc((x.images || [])[0] || "")}" alt="" loading="lazy">
+          <div class="stn"><b>${esc(x.name)}</b><span>${esc(catName(x.cat))} · ${fmt(x.price)}${x.active ? "" : " · нуусан"}</span></div>
+          <div class="stc"><span class="big">${stOf(x) === null ? "∞" : stOf(x)}</span><small>${stOf(x) === 0 ? "дууссан" : stOf(x) === null ? "хязгааргүй" : "ширхэг"}</small></div>
+          <div class="sta">
+            <button type="button" data-st="-1" ${!stOf(x) ? "disabled" : ""} aria-label="Нэгийг хасах">−1</button>
+            <button type="button" data-st="1" aria-label="Нэгийг нэмэх">+1</button>
+            <input type="number" min="0" inputmode="numeric" placeholder="тоо" aria-label="Тоо">
+            <button type="button" data-st="add" title="Бараа ирлээ: оруулсан тоог нэмнэ">+ Нэмэх</button>
+            <button type="button" data-st="set" title="Тоолго: үлдэгдлийг яг энэ тоо болгоно">= Тоолох</button>
+            <button type="button" data-st="inf" title="Үлдэгдэл хөтлөхгүй (хязгааргүй)" ${stOf(x) === null ? "disabled" : ""}>∞</button>
+          </div></div>`).join("") || '<p class="msg">Олдсонгүй.</p>'}</div>
+      <h3 class="sth">🧾 Сүүлийн хөдөлгөөн <small class="mut">— захиалгаар хасагдсан, цуцлагдаж буцсан</small></h3>
+      <div id="stholds"><p class="mut">Уншиж байна…</p></div>`;
+    // Товчнууд: −1, +1, +N (бараа ирлээ), =N (тоолго), ∞
+    box.querySelectorAll(".strow").forEach(r => r.querySelectorAll("[data-st]").forEach(b => b.onclick = () => {
+      const x = list.find(y => y.id === r.dataset.sid), cur = stOf(x), a = b.dataset.st, inp = r.querySelector("input"), n = Math.round(Number(inp.value));
+      if (a === "inf") { if (confirm(`«${x.name}»-ийн үлдэгдлийг хөтлөхөө болих уу? (хязгааргүй болно)`)) setStock(x, null); return; }
+      if (a === "add" || a === "set") { if (!(n >= 0) || inp.value === "") { inp.focus(); return toast("Тоогоо бичнэ үү"); } return setStock(x, a === "add" ? (cur || 0) + n : n); }
+      setStock(x, Math.max(0, (cur || 0) + Number(a)));
+    }));
+    // Захиалгын хөдөлгөөн (stock_holds) — бараа бүрийн нэрээр
+    if (!HOLDS) { const { data, error } = await sb.from("stock_holds").select("*").order("created_at", { ascending: false }).limit(40); HOLDS = error ? [] : data || []; }
+    if (!$("stholds")) return;
+    const nm = id => (list.find(x => x.id === id) || {}).name || id;
+    $("stholds").innerHTML = HOLDS.length ? `<div class="tscroll"><table class="ptbl hold"><thead><tr><th>Огноо</th><th>Захиалга</th><th>Бараа</th><th>Төлөв</th></tr></thead><tbody>
+      ${HOLDS.map(h => `<tr><td>${new Date(h.created_at).toLocaleString("mn-MN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}</td><td><b>${esc(h.code)}</b></td>
+        <td>${(h.items || []).map(i => `${esc(nm(i.id))} ×${i.n}`).join(", ")}</td>
+        <td>${h.released_at ? '<span class="tag">↩ Буцсан</span>' : '<span class="tag no">− Хасагдсан</span>'}</td></tr>`).join("")}</tbody></table></div>`
+      : `<p class="mut">Одоогоор хөдөлгөөн алга. Үлдэгдэлтэй бараа захиалагдахад энд гарна.</p>`;
+  };
+
+  // ---------- ⬇ EXCEL ТАТАХ: одоо харагдаж буй бараа (хайлт, шүүлтүүртэй) ----------
+  $("pxls").onclick = async () => {
+    const b = $("pxls"); b.disabled = true; const old = b.textContent; b.textContent = "Бэлдэж байна…";
+    try {
+      const X = await bkXlsxLib();
+      const rows = visible();
+      const opt = x => (x.options || []).map(o => `${o.label}: ${(o.values || []).join(", ")}`).join(" | ");
+      const head = ["ID", "Нэр", "Ангилал", "Брэнд", "Үнэ (₮)", "Хуучин үнэ (₮)", ...(hasStock ? ["Үлдэгдэл", "Үлдэгдлийн үнэ (₮)"] : []), "Төрөл", "Сайтад", "Тэмдэг", "Сонголт", "Эрэмбэ", "Зураг", "Нэмсэн огноо"];
+      const data = rows.map(x => [x.id, x.name, catName(x.cat), x.series || "", x.price, x.was || "",
+        ...(hasStock ? [stOf(x) === null ? "∞" : stOf(x), stOf(x) === null ? "" : stOf(x) * x.price] : []),
+        x.pre ? "Захиалгаар" : "Бэлэн", x.active ? "Тийм" : "Нуусан", x.badge || "", opt(x), x.sort || 0, (x.images || [])[0] || "", x.created_at ? String(x.created_at).slice(0, 10) : ""]);
+      // Доод мөр: нийт
+      if (hasStock) { const t = rows.filter(x => stOf(x) !== null); data.push([], ["", "НИЙТ", "", "", "", "", t.reduce((s, x) => s + stOf(x), 0), t.reduce((s, x) => s + stOf(x) * x.price, 0)]); }
+      const ws = X.utils.aoa_to_sheet([head, ...data]);
+      // Баганын өргөн, дээд мөрийг түгжинэ
+      ws["!cols"] = head.map(h => ({ wch: { "Нэр": 34, "Сонголт": 34, "Зураг": 40, "ID": 16, "Ангилал": 16, "Брэнд": 16 }[h] || 13 }));
+      ws["!freeze"] = { xSplit: 0, ySplit: 1 };
+      ws["!autofilter"] = { ref: X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(1, rows.length), c: head.length - 1 } }) };
+      const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, "Бараа");
+      // Хоёр дахь хуудас: захиалгын хөдөлгөөн
+      if (hasStock) {
+        if (!HOLDS) { const { data: h, error } = await sb.from("stock_holds").select("*").order("created_at", { ascending: false }).limit(500); HOLDS = error ? [] : h || []; }
+        const nm = id => (list.find(x => x.id === id) || {}).name || id;
+        const hs = X.utils.aoa_to_sheet([["Огноо", "Захиалга", "Бараа", "Төлөв"], ...HOLDS.map(h => [new Date(h.created_at).toLocaleString("mn-MN"), h.code, (h.items || []).map(i => `${nm(i.id)} ×${i.n}`).join(", "), h.released_at ? "Буцсан" : "Хасагдсан"])]);
+        hs["!cols"] = [{ wch: 20 }, { wch: 18 }, { wch: 50 }, { wch: 12 }];
+        X.utils.book_append_sheet(wb, hs, "Хөдөлгөөн");
+      }
+      X.writeFile(wb, `FINN-baraa-${new Date().toISOString().slice(0, 10)}.xlsx`);
+      toast(`⬇ ${rows.length} бараа Excel-ээр татагдлаа`);
+    } catch (e) { toast("Алдаа: " + e.message); }
+    b.disabled = false; b.textContent = old;
+  };
+
+  redraw(); $("pq").oninput = () => redraw();
   // Олноор сонгож устгах (устгасан мөр буцаж ирээгүй бол алдаа гэж үзнэ)
   if (list.length) bulkSel($("plist"), { what: "бараа", done: () => showProducts(),
     delOne: async id => { const { data, error } = await sb.from("products").delete().eq("id", id).select("id"); if (error || !data || !data.length) throw new Error("fail"); } });

@@ -29,7 +29,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   // Зураг, лого: хадгалснаас шууд, ар талд шинэчилнэ
-  if (/^\/(img|brand)\//.test(u.pathname)) {
+  if (/^\/(img|brand|sbimg)\//.test(u.pathname)) {
     e.respondWith(caches.open(ASSETS).then(async c => {
       const hit = await c.match(r);
       const net = fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => hit);

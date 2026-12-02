@@ -2403,8 +2403,10 @@ async function loadReviews(p){
   const box = $("rvBox"); if (!box) return;
   // Supabase холбогдоогүй үед (жишээ нь туршилтын харагдац)
   if (!sb) { box.innerHTML = `<p class="rv-empty">Сэтгэгдэл одоохондоо алга.</p>`; return; }
-  const { data } = await sb.from("reviews").select("id,username,rating,body,photos,reply,verified,created_at").eq("product_id", p.id).order("created_at", { ascending: false }).limit(100);
+  let { data } = await sb.from("reviews").select("id,username,rating,body,photos,reply,verified,created_at").eq("product_id", p.id).order("created_at", { ascending: false }).limit(100);
   if (!$("rvBox") || box !== $("rvBox")) return;
+  // Сэтгэгдлийн зургийг ч Cloudflare-ээр дамжуулна
+  data = viaCdn(data);
   const list = data || [], n = list.length, avg = n ? list.reduce((s, r) => s + r.rating, 0) / n : 0;
   // Дээрх үнэлгээний товч холбоос
   if (n) { $("rateLink").hidden = false; $("rateStars").textContent = starTxt(avg); $("rateTxt").textContent = `${n} сэтгэгдэл`; $("rateLink").onclick = () => $("reviews").scrollIntoView({ behavior: "smooth" }); }
@@ -3184,7 +3186,7 @@ async function loadSettings(){
     const { data } = await sb.from("settings").select("data").eq("id", "site").maybeSingle();
     // Урьдчилан харах үед админы (хадгалаагүй) тохиргоог дарж бичихгүй, кэшлэхгүй
     if (PREVIEW && PV_DATA) return;
-    if (data && data.data) { applySettings(data.data); if (!PREVIEW) try { localStorage.setItem("finn-settings", JSON.stringify(data.data)); } catch (e) {} }
+    if (data && data.data) { const st = viaCdn(data.data); applySettings(st); if (!PREVIEW) try { localStorage.setItem("finn-settings", JSON.stringify(st)); } catch (e) {} }
   } finally { heroDone(); }
 }
 
@@ -3219,6 +3221,15 @@ if (PREVIEW) addEventListener("message", e => {
 // =====================================================================
 // Supabase клиент (тохиргоо ирсний дараа үүснэ), одоогийн хэрэглэгчийн профайл
 let sb = null, me = null;
+// ===== ЗУРАГ CLOUDFLARE-ААР: Supabase Storage-ийн зургийн хаягийг finn.mn/sbimg/… болгоно =====
+// Ингэснээр зураг Cloudflare-ийн кэшээс (үнэгүй) ирж, Supabase-ийн 5 GB-ийн хязгаар зарцуулагдахгүй.
+// Зөвхөн Cloudflare дээр (finn.mn, *.pages.dev) ажиллана — бусад газар хаягийг өөрчлөхгүй.
+let SB_IMG = "";
+const CDN_ON = /(^|\.)finn\.mn$|\.pages\.dev$/.test(location.hostname);
+function viaCdn(o){
+  if (!SB_IMG || !CDN_ON || !o) return o;
+  try { return JSON.parse(JSON.stringify(o).split(SB_IMG).join(location.origin + "/sbimg/")); } catch (e) { return o; }
+}
 // Supabase-ийн хаяг: сэтгэгдлийн зураг зөвхөн манай сангаас ирсэн эсэхийг шалгахад
 let SB_BASE = "";
 // Аюулгүй байдал: сэтгэгдлийн зургийн холбоос зөвхөн манай "reviews" сангийнх байх ёстой (гадны/хортой холбоос хаана)
@@ -3629,7 +3640,9 @@ $("openAcct").onclick = () => openAcct();
 
 // Админы нэмсэн барааг Supabase-ээс уншиж сайтын жагсаалтад нэмнэ
 async function loadDbProducts(){
-  const { data } = await sb.from("products").select("*").eq("active", true).order("sort", { ascending: false }).order("created_at", { ascending: true });
+  const { data: raw } = await sb.from("products").select("*").eq("active", true).order("sort", { ascending: false }).order("created_at", { ascending: true });
+  // Зургийн хаягийг Cloudflare-ээр дамжуулна
+  const data = viaCdn(raw);
   if (!data || !data.length) return;
   // Мэдээллийн сангийн бараа бүрийг сайтын хэлбэрт оруулна (extra-д 360°, галерей, материал гэх мэт)
   const list = data.map(d => {
@@ -3673,6 +3686,8 @@ async function loadDbProducts(){
     if (!c.supabaseUrl || !c.supabaseAnon) throw 0;
     SB_BASE = c.supabaseUrl.replace(/\/$/, "");
     sb = window.supabase.createClient(c.supabaseUrl, c.supabaseAnon, { auth: { persistSession: true, autoRefreshToken: true } });
+    // Supabase Storage-ийн нийтийн зургийн хаягийн эхлэл
+    SB_IMG = c.supabaseUrl.replace(/\/$/, "") + "/storage/v1/object/public/";
     // Имэйлийн холбоосын буцах хаяг (finn.mn холбогдоход серверийн SITE_URL-ээс ирнэ)
     if (c.siteUrl) SITE_URL = c.siteUrl.replace(/\/?$/, "/");
     $("openAcct").hidden = false;

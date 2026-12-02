@@ -13,6 +13,8 @@
 <!-- Хөтчийн таб дээр харагдах сайтын нэр -->
 <title>FINN — Beyond the ordinary</title>
 <!-- Өмнө сонгосон өдөр/шөнийн горимыг шууд тавина (хадгалаагүй бол утасны тохиргоог дагана) -->
+<!-- Хөдөлгөөн: "mo" анги — motion.js 3.5 секундэд ачаалагдахгүй бол хасаж, бүх зүйлийг энгийнээр харуулна -->
+<script>document.documentElement.classList.add("mo");setTimeout(function(){if(!window.__mo)document.documentElement.classList.remove("mo")},3500)</script>
 <script>try{var t=localStorage.getItem("finn-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <!-- Хайлт, сошиалд хуваалцах үеийн мэдээлэл -->
 <meta name="description" content="FINN — A curated world of modern culture, fashion and lifestyle. Солонгос хувцас, аниме фигур, lifestyle бараа.">
@@ -1623,6 +1625,8 @@ textarea{resize:none;overflow:hidden;min-height:64px}
 .rd-tbl th,.rd-tbl td{border:1px solid var(--line);padding:7px 12px;white-space:nowrap}
 .rd-tbl th{background:var(--bg2);color:var(--ink);font-weight:600}
 </style>
+<!-- Хөдөлгөөн, анимейшн (хамгийн сүүлд ачаална) -->
+<link rel="stylesheet" href="/motion.css">
 
 <!-- ===== ДЭЭД ЦЭС: лого, холбоосууд, сагсны товч ===== -->
 <!-- Хамгийн дээд хар мэдэгдлийн тууз -->
@@ -3564,3 +3568,5 @@ function fitTA(t){ if (!t.isConnected) return; t.style.height = "auto"; t.style.
 document.addEventListener("input", e => { if (e.target.tagName === "TEXTAREA") fitTA(e.target); }, true);
 document.addEventListener("focusin", e => { if (e.target.tagName === "TEXTAREA") fitTA(e.target); }, true);
 </script>
+<!-- Хөдөлгөөн: гүйлгэхэд гарч ирэх, сагс руу нисэх, parallax -->
+<script src="/motion.js" defer></script>

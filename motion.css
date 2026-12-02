@@ -1,0 +1,111 @@
+/* =====================================================================
+   FINN · ХӨДӨЛГӨӨН (motion.css)
+   Одоогийн загварыг өөрчлөхгүй — зөвхөн хөдөлгөөн, анимейшн нэмнэ.
+   Буцаах бол index.html-ээс motion.css, motion.js хоёр мөрийг устгахад хангалттай.
+   "mo" анги нь html дээр зөвхөн motion.js ажиллаж байгаа үед байна (ажиллахгүй бол бүх зүйл энгийнээр харагдана).
+   ===================================================================== */
+
+/* Зөөлөн муруй: хурдан эхэлж аажуу зогсоно */
+:root{--mo-ease:cubic-bezier(.2,.7,.2,1);--mo-red:#e5172f}
+
+/* ----- 1. ДЭЭД ЦЭС: хуудас нээгдэхэд дээрээс гулсаж орж ирнэ ----- */
+html.mo header.top{animation:moDown .7s var(--mo-ease) both}
+@keyframes moDown{from{transform:translateY(-100%);opacity:0}}
+/* Гүйлгэхэд цэс жижгэрч, сүүдэртэй болно */
+header.top{transition:box-shadow .35s,background-color .35s}
+html.mo.mo-scrolled header.top{box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
+
+/* ----- 2. НҮҮР ХЭСЭГ: зураг аажмаар ойртож, бичиг дараалан гарч ирнэ ----- */
+/* Зураг: эхэндээ бага зэрэг томоор, 2.4 секундэд хэвийн хэмжээнд (Ken Burns) */
+/* scale/translate тусдаа шинж ашиглана — анимейшн ба гүйлгэлтийн хөдөлгөөн бие биенээ дарахгүй */
+html.mo .lookbook img{animation:moZoom 2.4s var(--mo-ease) both;will-change:scale,translate}
+@keyframes moZoom{from{scale:1.14;filter:saturate(.92) blur(6px)}to{scale:1;filter:saturate(.92) blur(0)}}
+/* Гүйлгэхэд зураг удаан хөдөлнө (parallax), бичиг бүдгэрч дээш гарна — motion.js утга өгнө */
+html.mo .lookbook img{translate:0 var(--mo-y,0px)}
+html.mo .lookbook .lbtext{translate:0 var(--mo-ty,0px);opacity:var(--mo-to,1)}
+/* Бичгүүд: доороос дээш ээлж дараалан */
+html.mo .lookbook .eyebrow{animation:moRise .9s .35s var(--mo-ease) both}
+html.mo .lookbook h1{animation:moRise 1s .5s var(--mo-ease) both}
+html.mo .lookbook p{animation:moRise 1s .68s var(--mo-ease) both}
+html.mo .lookbook .ctas{animation:moRise 1s .84s var(--mo-ease) both}
+@keyframes moRise{from{opacity:0;transform:translateY(28px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(-20% -10% -20% -10%)}}
+/* Нүүрний товч: дээгүүр нь гэрэл гүйнэ */
+html.mo .lookbook .btn{position:relative;overflow:hidden}
+html.mo .lookbook .btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:moShine 3.6s 2s ease-in-out infinite}
+@keyframes moShine{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
+/* Доош гүйлгэх заагч (motion.js нэмнэ) */
+.mo-cue{position:absolute;z-index:2;left:50%;bottom:18px;width:22px;height:36px;margin-left:-11px;border:1.5px solid rgba(255,255,255,.75);border-radius:12px;opacity:0;animation:moFade .8s 1.6s both}
+.mo-cue::before{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:#fff;animation:moWheel 1.8s 2s infinite}
+@keyframes moWheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}100%{opacity:0}}
+@keyframes moFade{to{opacity:1}}
+
+/* ----- 3. ГҮЙЛГЭХЭД ГАРЧ ИРЭХ (scroll reveal) ----- */
+/* Харагдах хүртлээ бага зэрэг доор, тунгалаг; .in анги нэмэгдэхэд байрандаа орно.
+   transform-ийн оронд translate ашиглана — картын hover хөдөлгөөнтэй зөрчилдөхгүй */
+html.mo .sechead:not(.in),
+html.mo #grid .card:not(.in),
+html.mo .st:not(.in),
+html.mo .pr:not(.in),
+html.mo #slider:not(.in),
+html.mo .faq details:not(.in),
+html.mo .mo-rv:not(.in){opacity:0;translate:0 34px}
+html.mo .sechead.in,
+html.mo #grid .card.in,
+html.mo .st.in,
+html.mo .pr.in,
+html.mo #slider.in,
+html.mo .faq details.in,
+html.mo .mo-rv.in{opacity:1;translate:0 0;transition:opacity .75s var(--mo-ease) var(--mo-d,0s),translate .9s var(--mo-ease) var(--mo-d,0s)}
+/* Сагсанд нэмэхэд картууд дахин зурагдана — тэр үед дахин анимейшн хийхгүй */
+html.mo #grid .card.now{transition:none}
+/* Хэсгийн гарчгийн доор улаан зураас зүүнээс баруун тийш сунана */
+html.mo .sechead h2{position:relative}
+html.mo .sechead h2::after{content:"";position:absolute;left:0;bottom:-8px;height:2px;width:38px;background:var(--mo-red);transform:scaleX(0);transform-origin:left;transition:transform .9s .25s var(--mo-ease)}
+html.mo .sechead[style*="center"] h2::after,html.mo .sechead.c h2::after{left:50%;margin-left:-19px}
+html.mo .sechead.in h2::after{transform:scaleX(1)}
+
+/* ----- 4. БАРААНЫ КАРТ: зураг дээр гэрэл гүйнэ, товч дарахад долгион ----- */
+.card .ph{position:relative;overflow:hidden}
+html.mo .card .ph::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);transform:translateX(-130%)}
+html.mo .card:hover .ph::before{transition:transform .9s var(--mo-ease);transform:translateX(130%)}
+/* Товч дээрх долгион (ripple) */
+.mo-rip{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.25;transform:scale(0);animation:moRip .6s var(--mo-ease) forwards}
+@keyframes moRip{to{transform:scale(1);opacity:0}}
+.add,.btn,.filters button{position:relative;overflow:hidden}
+/* Шүүлтүүр солиход идэвхтэй товч бага зэрэг "үсэрнэ" */
+html.mo .filters button{transition:transform .2s var(--mo-ease),background-color .25s,color .25s,border-color .25s}
+html.mo .filters button:active{transform:scale(.94)}
+html.mo .filters button[aria-pressed="true"]{animation:moPop .35s var(--mo-ease)}
+@keyframes moPop{40%{transform:scale(1.08)}}
+
+/* ----- 5. САГСАНД НИСЭХ: барааны зураг сагс руу нисэх ----- */
+.mo-fly{position:fixed;z-index:9999;pointer-events:none;border-radius:12px;object-fit:cover;box-shadow:0 18px 40px -12px rgba(0,0,0,.45)}
+/* Сагсны товч хүлээн авахдаа хөдөлнө */
+.mo-catch{animation:moCatch .5s var(--mo-ease)}
+@keyframes moCatch{30%{transform:scale(1.25) rotate(-8deg)}60%{transform:scale(.92) rotate(4deg)}}
+
+/* ----- 6. ГҮЙЛГЭЛТИЙН ЯВЦ ба ДЭЭШ БУЦАХ ТОВЧ ----- */
+.mo-prog{position:fixed;left:0;right:0;top:0;z-index:300;height:2px;background:var(--mo-red);transform:scaleX(var(--mo-p,0));transform-origin:left;pointer-events:none}
+.mo-top{position:fixed;z-index:250;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;border:1px solid var(--line,rgba(0,0,0,.12));background:var(--bg,#fff);color:var(--ink,#111);display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 12px 30px -14px rgba(0,0,0,.45);opacity:0;transform:translateY(16px) scale(.9);pointer-events:none;transition:opacity .3s,transform .35s var(--mo-ease)}
+.mo-top.on{opacity:1;transform:none;pointer-events:auto}
+.mo-top:hover{transform:translateY(-3px)}
+.mo-top svg{width:18px;height:18px}
+@media (min-width:861px){.mo-top{bottom:28px}}
+
+/* ----- 8. ТУУЗ: хулгана дээр нь очиход зогсож, тухайн мөр томорно ----- */
+html.mo .track .mqi{transition:transform .3s var(--mo-ease),opacity .3s}
+html.mo .track .mqi:hover{transform:scale(1.08)}
+
+/* ----- Утсанд хөнгөн ----- */
+@media (max-width:860px){
+  html.mo .sechead:not(.in),html.mo #grid .card:not(.in),html.mo .st:not(.in),html.mo .pr:not(.in),html.mo #slider:not(.in),html.mo .faq details:not(.in),html.mo .mo-rv:not(.in){translate:0 22px}
+  .mo-cue{display:none}
+}
+
+/* ----- Хөдөлгөөн багасгах тохиргоотой хэрэглэгчид: бүх анимейшнийг унтраана ----- */
+@media (prefers-reduced-motion:reduce){
+  html.mo *,html.mo *::before,html.mo *::after{animation:none!important;transition:none!important}
+  html.mo .sechead,html.mo #grid .card,html.mo .st,html.mo .pr,html.mo #slider,html.mo .faq details,html.mo .mo-rv{opacity:1!important;translate:none!important}
+  .mo-prog,.mo-cue{display:none}
+}

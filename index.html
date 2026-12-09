@@ -36,8 +36,10 @@
 <link rel="preconnect" href="https://vrkqcbsdrclrinjggqfl.supabase.co">
 <link rel="preconnect" href="https://vrkqcbsdrclrinjggqfl.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<!-- Гарчгийн (Dela Gothic One), үндсэн текстийн (Golos Text), тооны (JetBrains Mono) фонтууд -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600;700;800;900&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<!-- Сайтын цорын ганц фонт: Inter (кирилл үсэгтэй, хувьсах жинтэй).
+     opsz = том гарчигт автоматаар "Inter Display" хэлбэр болно (нарийн, нягт) -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
 <!-- ===== CSS ЗАГВАР ЭХЭЛЛЭЭ ===== -->
 <style>
 /* Ерөнхий бүтэц: неон хар дэлгүүр. Нүүр → гүйдэг тууз → бараа → захиалах алхам → асуулт → хөл. Сагс нь хажуугийн цонх, дэлгэрэнгүй нь гарч ирэх цонх. */
@@ -1662,6 +1664,57 @@ textarea{resize:none;overflow:hidden;min-height:64px}
 .skc b{height:11px;width:80%}.skc b.s{width:55%}.skc b.p{width:35%;height:13px}
 @keyframes skin{to{background-position:-150% 0}}
 @media (prefers-reduced-motion:reduce){.skc i,.skc b{animation:none}}
+
+/* =====================================================================
+   ФОНТЫН НЭГДСЭН ДҮРЭМ — нэг фонт (Inter), зөвхөн 3 хэв маяг.
+   Өмнө нь гарчиг (+ зай), тууз (+ зай), шошго (.06–.22em) бүгд өөр өөр
+   байсан тул "өөр өөр фонт" мэт харагдаж байсан. Одоо:
+     1) ГАРЧИГ = жин 600 + үсгийн зай СӨРӨГ (-0.02em)  → нягт, том
+     2) ТЕКСТ  = жин 400/500 + зай 0                    → энгийн уншигдах
+     3) ШОШГО  = 11–12px + ТОМ ҮСЭГ + жин 600 + зай .1em → товч, тэмдэглэгээ
+     Үнэ/тоо  = жин 600 + тэгш өргөнтэй цифр + зай 0
+   ===================================================================== */
+:root{
+  --ty-head:-.02em;   /* гарчгийн үсгийн зай (бүх гарчигт ижил) */
+  --ty-label:.1em;    /* шошгын үсгийн зай (бүх шошгонд ижил) */
+}
+/* Том хэмжээнд Inter Display хэлбэр автоматаар сонгогдоно */
+body{font-optical-sizing:auto;letter-spacing:0}
+
+/* ----- 1) ГАРЧИГ ----- */
+/* Нүүрний том гарчиг: зай нь эерэг байснаас сул харагдаж байсан */
+.lookbook h1{font-weight:600;font-size:clamp(30px,4.4vw,56px);line-height:1.04;letter-spacing:-.025em}
+/* Хэсгийн гарчиг ("Хэрхэн захиалах вэ" г.м.) */
+.sechead h2,.sheet h2{font-weight:600;letter-spacing:var(--ty-head)}
+/* Барааны цонхны нэр, баталгаажсан цонхны гарчиг */
+.modal h3{font-weight:500;letter-spacing:-.015em;line-height:1.25}
+.ok-head h3{letter-spacing:var(--ty-head)}
+/* Гүйдэг тууз: гарчигтай ижил хэв маяг, гэхдээ арай жижиг, нимгэн (гарчгийг дарахгүй) */
+.track{font-size:clamp(17px,1.9vw,22px);font-weight:500;letter-spacing:-.01em}
+
+/* ----- 2) ТЕКСТ ----- */
+/* Барааны нэр: зайгүй, бага зэрэг тод (үнэ, тайлбараас ялгарна) */
+.name{font-weight:500;letter-spacing:0}
+.drop b,.drawer>a,.foot2 p#fText,.foot2 .cline,.pd-qty span,#fPhone{letter-spacing:0}
+
+/* ----- Үнэ, тоо ----- */
+.price,.pd-price,.mo2 .tot{font-weight:600;letter-spacing:0;font-variant-numeric:tabular-nums}
+
+/* ----- 3) ШОШГО (жижиг, том үсэг, нэг ижил зай) ----- */
+.notice,.nav,.cartbtn,.trust b,.foot2 h4,.mo-sum,
+.lookbook .eyebrow,.lookbook .btn,.lookbook .btn.main,.more,
+.add,.primary,.modal .add,.modal .go,.ok-main,.ph::after,
+.zone .zt b{letter-spacing:var(--ty-label);font-weight:600}
+/* Ангиллын зураг дээрх бичиг: шошгоны хэмжээ */
+.zone .zt b{font-size:clamp(12px,1.2vw,14px);text-transform:uppercase}
+/* Тэмдэг (Шинэ, Хит, -11%): жижиг, тод, зай бага */
+.badge,.salepct,.drop em,.pays span{letter-spacing:.02em;font-weight:600}
+.foot-bot{letter-spacing:0!important}
+
+@media (max-width:860px){
+  .card .name{letter-spacing:0}
+  .lookbook h1{font-size:clamp(28px,8vw,40px)}
+}
 </style>
 <!-- Хөдөлгөөн, анимейшн (хамгийн сүүлд ачаална) -->
 <link rel="stylesheet" href="/motion.css">

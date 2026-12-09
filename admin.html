@@ -2747,14 +2747,29 @@ async function showSettings(){
   $("pvX").onclick = () => { $("spvw").hidden = true; document.body.style.overflow = ""; };
   onresize = () => { if ($("spvw") && !$("spvw").hidden) pvFit(); };
   $("ssave").onclick = async () => {
-    const out = collect();
+    const btn = $("ssave");
+    // Өмнөх хадгалалт дуусаагүй бол дахин илгээхгүй
+    if (btn.dataset.busy) return;
+    // Талбаруудыг уншина — алдаа гарвал чимээгүй зогсохгүй, шалтгааныг харуулна
+    let out;
+    try { out = collect(); } catch (e) { console.error(e); return toast("Талбар уншихад алдаа: " + e.message); }
     if (!out.cats.length) return toast("Дор хаяж нэг ангилал байх ёстой");
-    $("ssave").disabled = true;
-    const { data: u } = await sb.auth.getUser();
-    const { error } = await sb.from("settings").upsert({ id: "site", data: out, updated_at: new Date().toISOString(), updated_by: u && u.user ? u.user.id : null });
-    $("ssave").disabled = false;
-    if (error) return toast("Алдаа: " + error.message);
-    dirty = false; toast("Хадгаллаа · сайтад шууд харагдана"); showSettings();
+    btn.dataset.busy = "1"; btn.disabled = true; btn.textContent = "Хадгалж байна…";
+    try {
+      // Нэвтэрсэн админы дугаарыг эхлэхэд аль хэдийн авсан (auth-ыг дахин дуудвал заримдаа гацдаг)
+      const req = sb.from("settings").upsert({ id: "site", data: out, updated_at: new Date().toISOString(), updated_by: ADMIN_UID || null });
+      // 20 секундэд хариу ирэхгүй бол товчийг гацаахгүй, анхааруулна
+      const late = new Promise((_, no) => setTimeout(() => no(new Error("Сервер 20 секундэд хариу өгсөнгүй. Хуудсаа дахин ачаалаад (F5) оролдоно уу.")), 20000));
+      const { error } = await Promise.race([req, late]);
+      if (error) throw error;
+      dirty = false; toast("Хадгаллаа · сайтад шууд харагдана"); showSettings();
+    } catch (e) {
+      console.error(e);
+      toast("Хадгалж чадсангүй: " + (e && e.message || e));
+    } finally {
+      // Ямар ч тохиолдолд товчийг буцааж идэвхжүүлнэ
+      delete btn.dataset.busy; btn.disabled = false; btn.textContent = "Хадгалах";
+    }
   };
 }
 

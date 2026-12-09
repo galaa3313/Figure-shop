@@ -2756,11 +2756,22 @@ async function showSettings(){
     if (!out.cats.length) return toast("Дор хаяж нэг ангилал байх ёстой");
     btn.dataset.busy = "1"; btn.disabled = true; btn.textContent = "Хадгалж байна…";
     try {
+      // Илгээх өгөгдлийн хэмжээ (KB) — хэт том бол удаан илгээгдэнэ
+      const kb = Math.round(new Blob([JSON.stringify(out)]).size / 1024), t0 = Date.now();
+      btn.textContent = "Хадгалж байна… (" + kb + " KB)";
       // Нэвтэрсэн админы дугаарыг эхлэхэд аль хэдийн авсан (auth-ыг дахин дуудвал заримдаа гацдаг)
       const req = sb.from("settings").upsert({ id: "site", data: out, updated_at: new Date().toISOString(), updated_by: ADMIN_UID || null });
-      // 20 секундэд хариу ирэхгүй бол товчийг гацаахгүй, анхааруулна
-      const late = new Promise((_, no) => setTimeout(() => no(new Error("Сервер 20 секундэд хариу өгсөнгүй. Хуудсаа дахин ачаалаад (F5) оролдоно уу.")), 20000));
-      const { error } = await Promise.race([req, late]);
+      // 45 секундэд хариу ирэхгүй бол товчийг гацаахгүй, шалтгааныг тодорхойлж хэлнэ
+      const late = new Promise((_, no) => setTimeout(() => no(new Error("TIMEOUT")), 45000));
+      let error;
+      try { ({ error } = await Promise.race([req, late])); }
+      catch (e) {
+        if (e.message !== "TIMEOUT") throw e;
+        // Унших хүсэлт ажиллаж байна уу гэдгийг шалгана (сервер үү, хадгалах уу гэдгийг ялгах)
+        const ping = await Promise.race([sb.from("settings").select("id").eq("id", "site").maybeSingle().then(() => "ok", () => "err"), new Promise(r => setTimeout(() => r("hang"), 8000))]);
+        throw new Error("45 сек хариугүй · хэмжээ " + kb + " KB · унших: " + (ping === "ok" ? "ажиллаж байна" : ping === "hang" ? "мөн гацсан" : "алдаатай") + ". Энэ мэдэгдлийн зургийг явуулна уу.");
+      }
+      console.log("settings saved", kb + "KB", (Date.now() - t0) + "ms");
       if (error) throw error;
       dirty = false; toast("Хадгаллаа · сайтад шууд харагдана"); showSettings();
     } catch (e) {
@@ -3796,7 +3807,9 @@ $("asw").addEventListener("click", e => { const b = e.target.closest("[data-m]")
     const c = await (await fetch("/api/config")).json();
     if (!c.supabaseUrl) throw new Error("Supabase тохируулаагүй байна.");
     SB_BASE = c.supabaseUrl.replace(/\/$/, "");
-    sb = window.supabase.createClient(c.supabaseUrl, c.supabaseAnon);
+    // lock: хөтчийн "navigator.locks" түгжээг ашиглахгүй — сайт ба админ хэд хэдэн табд нээлттэй үед
+    // нэвтрэлтийн түгжээ гацаж, бүх хүсэлт (хадгалах г.м.) хариугүй үлддэг алдаанаас сэргийлнэ
+    sb = window.supabase.createClient(c.supabaseUrl, c.supabaseAnon, { auth: { persistSession: true, autoRefreshToken: true, lock: async (name, wait, fn) => await fn() } });
     const { data } = await sb.auth.getUser();
     if (!data.user) { $("main").innerHTML = `<p class="msg">Эхлээд <a href="/">сайт дээрээ</a> админ бүртгэлээрээ нэвтэрнэ үү.</p>`; return; }
     const { data: p } = await sb.from("profiles").select("username,role").eq("id", data.user.id).maybeSingle();

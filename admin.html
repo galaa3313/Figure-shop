@@ -3817,7 +3817,10 @@ $("asw").addEventListener("click", e => { const b = e.target.closest("[data-m]")
     $("whoami").textContent = p.username; $("tabs").hidden = false; $("asw").hidden = false;
     ADMIN_UID = data.user.id;
     // Нэвтрэлт өөрчлөгдвөл (жишээ нь сайт дээр өөр бүртгэлээр орвол) шууд анхааруулна
-    sb.auth.onAuthStateChange(() => sameAdmin());
+    // АНХААР: энэ callback дотроос sb.auth.*-г шууд дуудвал Supabase өөрийгөө хүлээж гацдаг
+    // (токен 1 цаг тутам шинэчлэгдэх үед бүх хүсэлт — хадгалах, унших — хариугүй болдог байсан).
+    // setTimeout-оор callback дууссаны дараа ажиллуулна
+    sb.auth.onAuthStateChange(() => { setTimeout(sameAdmin, 0); });
     // Супер админ бол хүлээгдэж буй админ хүсэлтийг шалгаж мэдэгдэнэ (1 минут тутам шинэчилнэ)
     refreshReqBadge(); setInterval(refreshReqBadge, 60000);
     // Мэдэгдэл, мессежийн тоог 45 секунд тутам шалгана

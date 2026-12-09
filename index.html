@@ -3749,8 +3749,9 @@ async function loadDbProducts(){
     // Facebook-ээс буцаж ирсэн эсэх (амжилттай бол access_token, цуцалсан бол error)
     const fromOAuth = !fromLink && /access_token=|error_description=/.test(location.hash);
     const oauthErr = /error_description=/.test(location.hash);
-    sb.auth.onAuthStateChange(async ev => {
-      if (ev === "PASSWORD_RECOVERY") { await loadMe(); openAcct("newpw"); }
+    // Callback дотор Supabase-ийн дуудлагыг шууд хүлээвэл гацдаг тул setTimeout-оор хойшлуулна
+    sb.auth.onAuthStateChange(ev => {
+      if (ev === "PASSWORD_RECOVERY") setTimeout(async () => { await loadMe(); openAcct("newpw"); }, 0);
     });
     await Promise.all([loadMe(), loadDbProducts().catch(() => {}), loadSettings().catch(() => {})]);
     // Мэдээллийн сангаас бараа ирээгүй бол кодонд байгаа жагсаалтыг харуулна

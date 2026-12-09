@@ -10,7 +10,9 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/brand/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<!-- Дэлгүүртэй ижил ганц фонт: Inter (opsz — том гарчигт Inter Display хэлбэр автоматаар) -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
 <style>
 /* ===== ӨНГӨ, ФОНТ (FINN дэлгүүртэй ижил) ===== */
 :root{
@@ -321,6 +323,37 @@ body{line-height:1.55;overflow-x:clip}
 @keyframes up{from{opacity:0;transform:translateY(26px)}}
 /* Хөдөлгөөн багасгахыг хүссэн хэрэглэгчид */
 @media (prefers-reduced-motion:reduce){ .rv{opacity:1;transform:none;transition:none} .lb .bgi,.lb .bgg,.mq .tr,.lb .in>*{animation:none} }
+
+/* =====================================================================
+   ФОНТЫН НЭГДСЭН ДҮРЭМ — дэлгүүр (index.html)-тэй яг ижил 3 хэв маяг
+     1) ГАРЧИГ = жин 600 + үсгийн зай СӨРӨГ (-0.02em), жижиг үсгээр
+     2) ТЕКСТ  = жин 400/500 + зай 0
+     3) ШОШГО  = 11–12px + ТОМ ҮСЭГ + жин 600 + зай .1em
+     Тоо      = жин 600–700, тэгш өргөнтэй цифр
+   Өмнө нь гарчиг 800–900 жинтэй, шошго .14–.22em зайтай байсан тул
+   дэлгүүрээс өөр сайт шиг харагдаж байсан.
+   ===================================================================== */
+:root{--ty-head:-.02em;--ty-label:.1em}
+body{font-optical-sizing:auto}
+/* ----- 1) ГАРЧИГ ----- */
+/* Нүүрний том гарчиг: хэт бүдүүн (800) байсныг дэлгүүрийнхтэй ижил 600 болгоно */
+.lb h1{font-weight:600;font-size:clamp(30px,4.6vw,60px);line-height:1.04;letter-spacing:-.025em}
+.hero h1,.article h1,.band h2{font-weight:600;letter-spacing:var(--ty-head)}
+/* Хэсгийн гарчиг: ТОМ ҮСЭГ + зай биш, дэлгүүрийн "Хэрхэн захиалах вэ" шиг энгийн гарчиг */
+.sechd h2{font-size:clamp(20px,2.2vw,26px);font-weight:600;letter-spacing:var(--ty-head);text-transform:none}
+/* Дотоод хуудсуудын гарчиг (кодонд 900 жинтэй бичигдсэн) */
+#main h1{font-weight:600!important;letter-spacing:var(--ty-head)}
+/* Карт, жагсаалтын жижиг гарчиг */
+.feat b,.news h3,.plan h3{letter-spacing:-.01em}
+/* ----- 3) ШОШГО: бүгд ижил .1em зай ----- */
+.hnav a,.adm,.sechd a,.lb .eb,.hero .eb,.band .eb,.mq .tr,.feat i,.news .d,.news .im,.foot nav a,.meal .w,.tag{letter-spacing:var(--ty-label)}
+.lb .eb,.band .eb,.mq .tr,.hnav a,.foot nav a{font-weight:600}
+/* Товч: дэлгүүрийн "БАРАА ҮЗЭХ" шиг жижиг, ТОМ ҮСЭГ */
+.lb .btn,.band .btn{font-size:12px;font-weight:600;letter-spacing:var(--ty-label);text-transform:uppercase}
+/* ----- Тоо, үнэ, түвшин ----- */
+.plan .pr,.lvhero .ring{font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.lrow .num,.ex .n,.av,.lvl .b{font-weight:600}
+@media (max-width:860px){ .lb h1{font-size:clamp(28px,8vw,40px)} }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>

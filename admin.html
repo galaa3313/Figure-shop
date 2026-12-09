@@ -9,7 +9,9 @@
 <meta name="robots" content="noindex">
 <title>FINN · Админ</title>
 <!-- Inter фонт -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap">
+<!-- Сайттай ижил ганц фонт: Inter (хувьсах жин, том гарчигт Display хэлбэр) -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
 <style>
 /* Өнгөний хувьсагчид: сайттай ижил цагаан, минимал */
 :root{--bg:#fff;--bg2:#f6f6f4;--ink:#111;--muted:#8a8a8a;--line:#e6e6e3;--red:#e5172f;--green:#1f9d55;color-scheme:light}
@@ -751,6 +753,12 @@ nav button .rq[hidden]{display:none}
 .dth button{flex:1;height:28px;border:0;border-top:1px solid #e2e2e2;background:#fff;font-size:14px}
 .dth button[data-dx]{color:#e5172f}
 .dth button:disabled{opacity:.3}
+
+/* ===== ФОНТЫН НЭГДСЭН ДҮРЭМ (сайттай ижил): гарчиг 600 + сөрөг зай, шошго .1em, тоо 600–700 ===== */
+body{font-optical-sizing:auto}
+h1,h2,h3{letter-spacing:-.015em}
+.stc .big{font-weight:700}
+.mqt,.bub b,.og small,.oitems small{letter-spacing:.1em}
 </style>
 </head>
 <body>
